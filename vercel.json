@@ -187,6 +187,10 @@
   ],
   "rewrites": [
     {
+      "source": "/mcp/q/:t",
+      "destination": "/api/questionnaire-mcp?t=:t"
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -263,6 +267,12 @@
     }
   ],
   "functions": {
+    "api/questionnaire.js": {
+      "maxDuration": 60
+    },
+    "api/questionnaire-mcp.js": {
+      "maxDuration": 60
+    },
     "api/lead.js": {
       "maxDuration": 60
     },

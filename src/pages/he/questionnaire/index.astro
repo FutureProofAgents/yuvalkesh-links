@@ -1,0 +1,184 @@
+---
+import LocalFonts from '../../../components/LocalFonts.astro';
+// Private page: the link token sits in the URL fragment, so it never reaches server logs. No analytics here.
+---
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>שאלון הכנה לפגישה | FutureProof Agents</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <LocalFonts hebrew primary="heebo" />
+  <style is:inline>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#61baff;--ink:#f1f4f7;--muted:#a4afba;--panel:#101418;--field:#171c22;--line:#2c343c;--green:#9aefb7}
+    body{background:#000;color:var(--ink);font-family:Heebo,Inter,Arial,sans-serif;line-height:1.6;min-height:100vh}
+    [hidden]{display:none!important}
+    .wrap{width:min(1040px,calc(100% - 36px));margin:auto;padding-bottom:80px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;border-bottom:1px solid var(--line)}
+    .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800}.brand b{font-weight:500;color:var(--blue)}
+    #save{font-size:14px;color:var(--muted)}#save.bad{color:#ffb4a8}
+    h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:44px 0 12px;text-wrap:balance}
+    .intro{color:var(--muted);max-width:68ch;white-space:pre-line;font-size:17px}
+    button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:10px 18px;min-height:44px;white-space:nowrap}
+    button:hover{border-color:#52606d}button.main{background:var(--blue);border-color:var(--blue);color:#04121d}button:disabled{opacity:.55;cursor:wait}
+    :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+    details.ai{margin:28px 0;border:1px solid #23465e;background:#0b1a26;border-radius:14px}
+    .ai summary{padding:16px 20px;cursor:pointer;font-weight:700;font-size:17px}
+    .ai .in{padding:4px 20px 22px;display:grid;gap:26px}
+    .ai h3{font-size:16px;margin-bottom:4px}.ai p,.ai li{color:#c3ced8;font-size:15px}.ai ol{padding-inline-start:22px;margin:6px 0 12px}
+    .copy{display:flex;gap:10px;margin-top:8px}.copy input{flex:1;min-width:0;direction:ltr;text-align:left;font-family:monospace;font-size:13px}
+    input,textarea{font:inherit;font-size:16px;width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+    textarea{resize:vertical;min-height:96px;line-height:1.55;display:block}
+    ::placeholder{color:#84909c}
+    .grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;margin-top:32px;align-items:start}
+    nav{position:sticky;top:20px;display:grid;gap:4px}
+    nav button{display:flex;justify-content:space-between;gap:12px;text-align:start;background:none;border-color:transparent;color:var(--muted);font-weight:500;width:100%}
+    nav button[aria-current]{background:#12283a;color:#fff;border-color:#23465e}nav .n{font-variant-numeric:tabular-nums;font-size:14px}nav .full{color:var(--green)}
+    h2{font-size:26px;margin-bottom:22px}h2:focus{outline:none}
+    .q{margin-bottom:28px}.q label{display:block;font-weight:600;font-size:17px;margin-bottom:6px}.q small{display:block;color:var(--muted);font-size:14.5px;margin-bottom:8px}
+    .steps{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+    .finish{border-top:1px solid var(--line);margin-top:32px;padding-top:26px}.finish label{font-weight:600;display:block;margin-bottom:6px}.finish .row{display:flex;gap:10px}
+    .note{border:1px solid #327250;background:#0d251b;color:#b9efce;border-radius:12px;padding:16px 20px;margin-top:20px}
+    #message{margin:80px auto;text-align:center;font-size:18px;color:var(--muted)}#message button{margin-top:16px}
+    @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}nav{position:static;display:flex;overflow-x:auto;padding-bottom:8px}nav button{width:auto;flex:none;border-color:var(--line)}h1{margin-top:30px}.finish .row{flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="brand" href="/he/" dir="ltr"><img src="/favicon.svg" width="30" height="30" alt="" /><span>FutureProof <b>Agents</b></span></a><span id="save" role="status"></span></header>
+  <div id="message" role="status">טוען את השאלון…</div>
+  <main id="app" hidden>
+    <h1 id="title"></h1><p class="intro" id="intro"></p>
+    <details class="ai">
+      <summary>אפשר לענות גם מתוך ה-AI שלכם</summary>
+      <div class="in">
+        <section>
+          <h3>חיבור ישיר ב-MCP (Claude, ChatGPT וכלים תומכים)</h3>
+          <ol><li>פותחים את הגדרות ה-Connectors ומוסיפים Connector מותאם אישית.</li><li>מדביקים את הכתובת הזאת. אין צורך בהתחברות.</li><li>כותבים בצ'אט: "בוא נמלא את השאלון של FutureProof".</li></ol>
+          <div class="copy"><input id="mcp" readonly aria-label="כתובת MCP" /><button id="copy-mcp" type="button">העתקה</button></div>
+          <p style="margin-top:8px">בחשבון ארגוני ייתכן שמנהל המערכת צריך לאשר את החיבור. הכתובת נותנת גישה לתשובות, אז שתפו אותה רק עם מי שממלא.</p>
+        </section>
+        <section>
+          <h3>בלי חיבור (Copilot או כל צ'אט אחר)</h3>
+          <p>מעתיקים את השאלות לצ'אט, עונים שם, ומדביקים כאן את התשובה הסופית.</p>
+          <div class="copy" style="margin-bottom:10px"><button id="copy-q" type="button">העתקת השאלות</button></div>
+          <textarea id="paste" aria-label="הדבקת התשובות מהצ'אט" placeholder="[q1] התשובה הראשונה&#10;[q2] התשובה השנייה"></textarea>
+          <div class="copy"><button id="import" type="button">מילוי התשובות בטופס</button></div>
+          <p id="import-note" role="status"></p>
+        </section>
+      </div>
+    </details>
+    <div class="grid">
+      <nav id="nav" aria-label="סעיפי השאלון"></nav>
+      <div>
+        <h2 id="section" tabindex="-1"></h2><div id="questions"></div>
+        <div class="steps"><button id="prev" type="button">הקודם</button><button id="next" type="button" class="main">לסעיף הבא</button></div>
+        <form class="finish" id="finish"><label for="name">מי ממלא?</label><div class="row"><input id="name" required maxlength="120" autocomplete="name" placeholder="שם מלא" /><button class="main" id="submit">שליחת השאלון</button></div></form>
+        <div class="note" id="done" role="status" hidden>השאלון נשלח, תודה. אפשר להמשיך לערוך תשובות, וכל שינוי יישמר.</div>
+      </div>
+    </div>
+  </main>
+</div>
+<script is:inline>
+(() => {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const API = local ? location.origin : 'https://yuvalkesh-links.vercel.app';
+  const token = location.hash.slice(1), $ = id => document.getElementById(id);
+  let data, sections = [], current = 0, timer, running = null;
+  const dirty = new Map(); // question id -> {value, via}
+  const say = (text, bad) => { $('save').textContent = text; $('save').classList.toggle('bad', !!bad); };
+  async function api(body) {
+    const r = await fetch(API + '/api/questionnaire', { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { 'X-Questionnaire-Token': token, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) throw Error(out.error || 'unavailable');
+    return out;
+  }
+  function nav() {
+    $('nav').replaceChildren(...sections.map((name, i) => {
+      const qs = data.questions.filter(q => q.section === name), n = qs.filter(q => q.answer.trim()).length, b = document.createElement('button');
+      b.type = 'button'; if (i === current) b.setAttribute('aria-current', 'step');
+      const a = document.createElement('span'), c = document.createElement('span'); a.textContent = name; c.textContent = `${n}/${qs.length}`; c.className = 'n' + (n === qs.length ? ' full' : '');
+      b.append(a, c); b.onclick = () => show(i, true); return b;
+    }));
+  }
+  function show(i, focus) {
+    current = i; $('section').textContent = sections[i];
+    $('questions').replaceChildren(...data.questions.filter(q => q.section === sections[i]).map(q => {
+      const d = document.createElement('div'), l = document.createElement('label'), t = document.createElement('textarea');
+      d.className = 'q'; l.htmlFor = t.id = 'a-' + q.id; l.textContent = `${q.number}. ${q.question}`; d.append(l);
+      if (q.hint) { const s = document.createElement('small'); s.id = 'h-' + q.id; s.textContent = q.hint; t.setAttribute('aria-describedby', s.id); d.append(s); }
+      t.maxLength = 6000; t.dir = 'auto'; t.value = q.answer;
+      t.oninput = () => change(q, t.value); t.onblur = () => { if (dirty.size) flush().catch(() => {}); };
+      d.append(t); return d;
+    }));
+    $('prev').style.visibility = i ? 'visible' : 'hidden'; $('next').hidden = i === sections.length - 1; $('finish').hidden = i !== sections.length - 1;
+    nav(); if (focus) { $('section').focus({ preventScroll: true }); $('section').scrollIntoView({ block: 'start' }); }
+  }
+  function change(q, value, via) { q.answer = value; dirty.set(q.id, { value, via }); say('שומר…'); nav(); clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 1500); }
+  // One request at a time, so an older save can never land after a newer one.
+  function flush() { clearTimeout(timer); return running ||= drain().finally(() => { running = null; }); }
+  async function drain() {
+    while (dirty.size) {
+      const via = [...dirty.values()][0].via, batch = [...dirty].filter(([, v]) => v.via === via);
+      try { await api({ via, answers: Object.fromEntries(batch.map(([id, v]) => [id, v.value])) }); }
+      catch (e) { say('השמירה נכשלה, מנסים שוב. אל תסגרו את העמוד.', true); clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 8000); throw e; }
+      for (const [id, v] of batch) if (dirty.get(id) === v) dirty.delete(id);
+    }
+    say('כל התשובות נשמרו');
+  }
+  async function refresh() { // Pick up answers saved from an AI chat or by a colleague.
+    if (document.hidden || running || dirty.size) return;
+    const fresh = await api().catch(() => null); if (!fresh || running || dirty.size) return;
+    for (const f of fresh.questions) {
+      const q = data.questions.find(x => x.id === f.id), t = $('a-' + f.id);
+      if (!q || q.answer === f.answer || t === document.activeElement) continue;
+      q.answer = f.answer; if (t) t.value = f.answer;
+    }
+    nav(); $('done').hidden = fresh.status !== 'submitted';
+  }
+  async function copy(button, text) {
+    try { await navigator.clipboard.writeText(text); button.textContent = 'הועתק'; } catch { button.textContent = 'ההעתקה נכשלה'; }
+    setTimeout(() => { button.textContent = button.id === 'copy-q' ? 'העתקת השאלות' : 'העתקה'; }, 2000);
+  }
+  const prompt = () => `עזרו לי למלא את "${data.title}". עברו איתי סעיף סעיף, הציעו טיוטה רק ממידע שיש לכם, ואל תמציאו נתונים. הערכה או "לא יודעים" הן תשובות טובות. בסוף החזירו את כל התשובות כטקסט פשוט, כל תשובה בשורה חדשה שמתחילה בקוד השאלה, למשל: [q1] התשובה.\n` + sections.map(s => `\n${s}\n` + data.questions.filter(q => q.section === s).map(q => `[${q.id}] ${q.question}${q.hint ? ` (${q.hint})` : ''}`).join('\n')).join('\n');
+  function importAnswers() {
+    let n = 0;
+    for (const m of $('paste').value.matchAll(/\[(q\d+)\][*:\s]*([\s\S]*?)(?=\n[^\S\n]*[*\-#]*\s*\[q\d+\]|$)/g)) {
+      const q = data.questions.find(x => x.id === m[1]), v = m[2].trim().slice(0, 6000);
+      if (q && v) { change(q, v, 'paste'); n++; }
+    }
+    $('import-note').textContent = n ? `מולאו ${n} תשובות. כדאי לעבור עליהן לפני השליחה.` : 'לא נמצאו תשובות. כל תשובה צריכה להתחיל בקוד השאלה, למשל [q1].';
+    if (n) { show(current); flush().catch(() => {}); }
+  }
+  async function start() {
+    $('message').textContent = 'טוען את השאלון…';
+    try { if (!token) throw Error('not_found'); data = await api(); }
+    catch (e) {
+      const gone = e.message === 'not_found'; $('message').textContent = gone ? 'הקישור לא תקין. בקשו קישור חדש ממי ששלח לכם אותו.' : 'לא הצלחנו לטעון את השאלון.';
+      if (!gone) { const b = document.createElement('button'); b.textContent = 'ניסיון נוסף'; b.onclick = start; $('message').append(document.createElement('br'), b); } return;
+    }
+    sections = [...new Set(data.questions.map(q => q.section))];
+    $('title').textContent = data.title; $('intro').textContent = data.intro; $('mcp').value = `${API}/mcp/q/${token}`; $('name').value = data.submittedBy; $('done').hidden = data.status !== 'submitted';
+    $('message').hidden = true; $('app').hidden = false; show(0);
+    setInterval(refresh, 60000); document.addEventListener('visibilitychange', refresh);
+  }
+  $('prev').onclick = () => show(current - 1, true); $('next').onclick = () => show(current + 1, true);
+  $('copy-mcp').onclick = e => copy(e.currentTarget, $('mcp').value); $('copy-q').onclick = e => copy(e.currentTarget, prompt()); $('import').onclick = importAnswers;
+  $('finish').onsubmit = async e => {
+    e.preventDefault(); const b = $('submit'); b.disabled = true; b.textContent = 'שולח…';
+    try { await flush(); await api({ submit: true, name: $('name').value }); $('done').hidden = false; say('השאלון נשלח'); }
+    catch { say('השליחה נכשלה. נסו שוב.', true); }
+    b.disabled = false; b.textContent = 'שליחת השאלון';
+  };
+  addEventListener('beforeunload', e => { if (dirty.size) e.preventDefault(); });
+  addEventListener('hashchange', () => location.reload());
+  start();
+})();
+</script>
+</body>
+</html>
