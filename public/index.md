@@ -48,6 +48,14 @@ Leads delivery on every build, commanding the agent fleet below plus two human e
 
 Decades of operational management in major Israeli retail, energy, and construction groups. Turns how a company really works into flow diagrams a system can be built on.
 
+### Sales Development
+
+Keeps the pipeline moving — outreach, qualification, and first conversations, so the builders can stay building.
+
+Humans where judgment matters, agents where speed matters — which is exactly how we build inside your company too.
+
+A decade ago I founded UX Writing Hub, the international UX writing school, with 1,000+ graduates at the world’s biggest companies, all run on automations. When Claude Code arrived, I started building those same systems for other businesses. Today I find where AI actually moves your bottom line, and build it with you until it works, and stays with you.
+
 ## You have a business. We have the operation.
 
 Let’s figure out together where AI will actually move the needle for you. A short call, no commitment.
