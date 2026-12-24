@@ -1,0 +1,21 @@
+---
+interface Props { lang: 'he' | 'en' }
+const he = Astro.props.lang === 'he';
+// Channel 10's own upload, limited to Yuval's segment (43:06 to 49:56).
+const src = `https://www.youtube-nocookie.com/embed/xzQQ1LVn2vU?start=2586&end=2996&rel=0&hl=${he ? 'he' : 'en'}`;
+---
+<section class="tv" dir={he ? 'rtl' : 'ltr'} aria-labelledby="tv-title">
+  <div class="section-title">{he ? 'בטלוויזיה' : 'ON TV'}</div>
+  <h2 id="tv-title">{he ? 'האפיפיור, Anthropic והפחד מבינה מלאכותית' : 'The Pope, Anthropic and the fear of AI'}</h2>
+  <p>{he
+    ? 'יובל מתארח אצל דני רופ בתוכנית ״הדבר הבא״ בערוץ 10, 1 ביוני 2026.'
+    : 'Yuval on “The Next Big Thing” with Danny Roup, Channel 10 Israel, 1 June 2026. In Hebrew.'}</p>
+  <div class="tv-frame"><iframe src={src} title={he ? 'יובל קשטכר בראיון אצל דני רופ, ערוץ 10' : 'Yuval Keshtcher interviewed by Danny Roup on Channel 10 Israel'} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+</section>
+<style>
+  .tv { text-align:center; }
+  .tv h2 { font-size:28px; font-weight:900; color:#fff; margin:0 0 10px; line-height:1.25; }
+  .tv p { max-width:560px; margin:0 auto 22px; font-size:17px; line-height:1.7; color:#cfd2d4; }
+  .tv-frame { aspect-ratio:16/9; border:1px solid #292e34; border-radius:16px; overflow:hidden; background:#0b0e11; }
+  .tv-frame iframe { display:block; width:100%; height:100%; border:0; }
+</style>
