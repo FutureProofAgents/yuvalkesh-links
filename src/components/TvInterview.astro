@@ -2,8 +2,21 @@
 interface Props { lang: 'he' | 'en' }
 const { lang } = Astro.props;
 const he = lang === 'he';
-// Channel 10's own uploads, limited to Yuval's segments. Newest first.
+// Channel 10's own uploads, limited to Yuval's segments. The one about his own work comes first.
 const interviews = [
+  {
+    id: 'fQMjTvitK_8', start: 1625, end: 2295,
+    title: { en: 'Running a business with a team of AI agents', he: 'לנהל עסק עם צוות של סוכני AI' },
+    date: { en: '30 March 2026', he: '30 במרץ 2026' },
+    points: [
+      ['He is not a programmer', 'He tried to learn to code for years. Running an international training company without a big budget, he learned to solve problems with automation instead.'],
+      ['Four hats', 'Every healthy business has administration, marketing, sales, and a product or service. He gave each one to its own agent.'],
+      ['How the agents work', 'They have names and memory, connect to tools such as email, calendar and payments, and hold a daily meeting with each other.'],
+      ['Start with the process', 'As with any automation, first map what happens in the business and in what order. Each repeated step can then become a skill an agent uses.'],
+      ['The most common mistake', 'Expecting the AI to understand everything from one request. Good agents come from a structured development process.'],
+      ['How to begin, carefully', 'Pick one real problem, such as missed emails or late meetings, and ask an AI tool how to solve it. Test on a separate account before giving access to the whole business.'],
+    ],
+  },
   {
     id: 'xzQQ1LVn2vU', start: 2586, end: 2996,
     title: { en: 'The Pope, Anthropic and the fear of AI', he: 'האפיפיור, Anthropic והפחד מבינה מלאכותית' },
