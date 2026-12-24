@@ -183,6 +183,116 @@
       "source": "/blog/build-ai-agent-team-orchestration-he/",
       "destination": "/he/blog/build-ai-agent-team-orchestration-he/",
       "permanent": true
+    },
+    {
+      "source": "/blog/ai-agent-security-basics-he",
+      "destination": "/he/blog/ai-agent-security-basics-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-agent-security-basics-he/",
+      "destination": "/he/blog/ai-agent-security-basics-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-crm-follow-up-automation-he",
+      "destination": "/he/blog/ai-crm-follow-up-automation-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-crm-follow-up-automation-he/",
+      "destination": "/he/blog/ai-crm-follow-up-automation-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-transcription-agents-he",
+      "destination": "/he/blog/ai-transcription-agents-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-transcription-agents-he/",
+      "destination": "/he/blog/ai-transcription-agents-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/build-games-with-gpt-6-astra-he",
+      "destination": "/he/blog/build-games-with-gpt-6-astra-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/build-games-with-gpt-6-astra-he/",
+      "destination": "/he/blog/build-games-with-gpt-6-astra-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/build-your-own-ai-agent-from-scratch-he",
+      "destination": "/he/blog/build-your-own-ai-agent-from-scratch-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/build-your-own-ai-agent-from-scratch-he/",
+      "destination": "/he/blog/build-your-own-ai-agent-from-scratch-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/edit-videos-with-gpt-6-astra-he",
+      "destination": "/he/blog/edit-videos-with-gpt-6-astra-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/edit-videos-with-gpt-6-astra-he/",
+      "destination": "/he/blog/edit-videos-with-gpt-6-astra-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/game-design-case-study-gpt-6-astra-he",
+      "destination": "/he/blog/game-design-case-study-gpt-6-astra-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/game-design-case-study-gpt-6-astra-he/",
+      "destination": "/he/blog/game-design-case-study-gpt-6-astra-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/gpt-6-astra-guide-he",
+      "destination": "/he/blog/gpt-6-astra-guide-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/gpt-6-astra-guide-he/",
+      "destination": "/he/blog/gpt-6-astra-guide-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/is-openclaw-secure-he",
+      "destination": "/he/blog/is-openclaw-secure-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/is-openclaw-secure-he/",
+      "destination": "/he/blog/is-openclaw-secure-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/jev-use-cases-he",
+      "destination": "/he/blog/jev-use-cases-he/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/jev-use-cases-he/",
+      "destination": "/he/blog/jev-use-cases-he/",
+      "permanent": true
+    },
+    {
+      "source": "/speakers",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/speakers/",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "rewrites": [

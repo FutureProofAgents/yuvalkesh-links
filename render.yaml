@@ -6,6 +6,66 @@ services:
     staticPublishPath: ./dist
     routes:
       - type: redirect
+        source: /blog/ai-agent-security-basics-he
+        destination: /he/blog/ai-agent-security-basics-he/
+      - type: redirect
+        source: /blog/ai-agent-security-basics-he/
+        destination: /he/blog/ai-agent-security-basics-he/
+      - type: redirect
+        source: /blog/ai-crm-follow-up-automation-he
+        destination: /he/blog/ai-crm-follow-up-automation-he/
+      - type: redirect
+        source: /blog/ai-crm-follow-up-automation-he/
+        destination: /he/blog/ai-crm-follow-up-automation-he/
+      - type: redirect
+        source: /blog/ai-transcription-agents-he
+        destination: /he/blog/ai-transcription-agents-he/
+      - type: redirect
+        source: /blog/ai-transcription-agents-he/
+        destination: /he/blog/ai-transcription-agents-he/
+      - type: redirect
+        source: /blog/build-games-with-gpt-6-astra-he
+        destination: /he/blog/build-games-with-gpt-6-astra-he/
+      - type: redirect
+        source: /blog/build-games-with-gpt-6-astra-he/
+        destination: /he/blog/build-games-with-gpt-6-astra-he/
+      - type: redirect
+        source: /blog/edit-videos-with-gpt-6-astra-he
+        destination: /he/blog/edit-videos-with-gpt-6-astra-he/
+      - type: redirect
+        source: /blog/edit-videos-with-gpt-6-astra-he/
+        destination: /he/blog/edit-videos-with-gpt-6-astra-he/
+      - type: redirect
+        source: /blog/game-design-case-study-gpt-6-astra-he
+        destination: /he/blog/game-design-case-study-gpt-6-astra-he/
+      - type: redirect
+        source: /blog/game-design-case-study-gpt-6-astra-he/
+        destination: /he/blog/game-design-case-study-gpt-6-astra-he/
+      - type: redirect
+        source: /blog/gpt-6-astra-guide-he
+        destination: /he/blog/gpt-6-astra-guide-he/
+      - type: redirect
+        source: /blog/gpt-6-astra-guide-he/
+        destination: /he/blog/gpt-6-astra-guide-he/
+      - type: redirect
+        source: /blog/is-openclaw-secure-he
+        destination: /he/blog/is-openclaw-secure-he/
+      - type: redirect
+        source: /blog/is-openclaw-secure-he/
+        destination: /he/blog/is-openclaw-secure-he/
+      - type: redirect
+        source: /blog/jev-use-cases-he
+        destination: /he/blog/jev-use-cases-he/
+      - type: redirect
+        source: /blog/jev-use-cases-he/
+        destination: /he/blog/jev-use-cases-he/
+      - type: redirect
+        source: /speakers
+        destination: /
+      - type: redirect
+        source: /speakers/
+        destination: /
+      - type: redirect
         source: /blog/ai-security-checklist-he
         destination: /he/blog/ai-agent-security-basics-he/
       - type: redirect

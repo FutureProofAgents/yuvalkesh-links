@@ -33,7 +33,7 @@ faq:
 
 זה המאמר על איך זה קרה, עם הפרומפטים, המספרים, ומה שנשבר בדרך.
 
-המאמר הקודם כאן היה על [14 משחקים שאנשים אחרים בנו עם אסטרה](/blog/build-games-with-gpt-6-astra-he/). זה שלי.
+המאמר הקודם כאן היה על [14 משחקים שאנשים אחרים בנו עם אסטרה](/he/blog/build-games-with-gpt-6-astra-he/). זה שלי.
 
 ![מסך הפתיחה של HEADQUARTERS בפיקסל ארט](/images/blog/game-design-case-study-gpt-6-astra/title.png)
 
@@ -275,5 +275,5 @@ faq:
 - [ElevenLabs](https://elevenlabs.io/): קול הקריין.
 - [Suno](https://suno.com/): מוזיקת השלבים.
 - [Kenney](https://kenney.nl/assets): אפקטי קול CC0.
-- המאמר הקודם: [איך בונים משחקים עם GPT-6 Astra, 14 משחקים](/blog/build-games-with-gpt-6-astra-he/).
-- המאמר הקודם: [GPT-6 Astra: המדריך המלא](/blog/gpt-6-astra-guide-he/).
+- המאמר הקודם: [איך בונים משחקים עם GPT-6 Astra, 14 משחקים](/he/blog/build-games-with-gpt-6-astra-he/).
+- המאמר הקודם: [GPT-6 Astra: המדריך המלא](/he/blog/gpt-6-astra-guide-he/).

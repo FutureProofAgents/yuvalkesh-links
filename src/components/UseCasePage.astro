@@ -21,11 +21,11 @@ const steps = he
   : [['Map the work', 'We sit with the people who do it and learn where the time goes.'], ['Choose a first win', 'One process, with a result you can check.'], ['Build and test', 'Against real examples, with human approval.'], ['Hand over and expand', 'The system, code and accounts are yours. We continue only when the value is clear.']];
 const i = useCases.indexOf(u);
 const others = [1, 2, 3, 4].map((n) => useCases[(i + n) % useCases.length]);
-const wa = whatsapp(he ? `היי יובל, קראתי על ${c.tag} (${client}) ואשמח לדבר על העסק שלי` : `Hi Yuval, I read your use case about ${c.tag.toLowerCase()} (${client}) and I would like to talk about my business`);
+const wa = whatsapp(he ? `היי יובל, קראתי על ${c.tag} ואשמח לדבר על העסק שלי` : `Hi Yuval, I read your use case about ${c.tag.toLowerCase()} and I would like to talk about my business`);
 const org = { '@type': 'Organization', '@id': `${site}/#organization`, name: 'FutureProof Agents', url: `${site}/`, logo: `${site}/apple-touch-icon.png` };
 const jsonLd = { '@context': 'https://schema.org', '@graph': [
   org,
-  { '@type': 'Article', '@id': `${url}#article`, headline: c.h1, description: c.desc, abstract: c.answer, inLanguage: lang, datePublished: updated, dateModified: updated, mainEntityOfPage: url, articleSection: c.tag, image: `${site}/yuval-keshtcher.jpg`, author: { '@type': 'Person', name: 'Yuval Keshtcher', alternateName: 'יובל קשטכר', url: `${site}/`, jobTitle: 'AI Consultant & Implementer' }, publisher: { '@id': `${site}/#organization` }, mentions: { '@type': 'Organization', name: client } },
+  { '@type': 'Article', '@id': `${url}#article`, headline: c.h1, description: c.desc, abstract: c.answer, inLanguage: lang, datePublished: updated, dateModified: updated, mainEntityOfPage: url, articleSection: c.tag, image: `${site}/yuval-keshtcher.jpg`, author: { '@type': 'Person', name: 'Yuval Keshtcher', alternateName: 'יובל קשטכר', url: `${site}/`, jobTitle: 'AI Consultant & Implementer' }, publisher: { '@id': `${site}/#organization` }, ...(u.logo ? { mentions: { '@type': 'Organization', name: client } } : {}) },
   { '@type': 'Service', name: c.metaTitle.split(':')[0], serviceType: he ? 'הטמעת בינה מלאכותית וסוכני AI' : 'AI agent implementation', description: c.desc, provider: { '@id': `${site}/#organization` }, audience: { '@type': 'BusinessAudience', audienceType: c.tag }, areaServed: ['IL', 'US'], url },
   { '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   { '@type': 'BreadcrumbList', itemListElement: [[t.home, home], [t.hub, hub], [c.tag, path]].map(([name, item], n) => ({ '@type': 'ListItem', position: n + 1, name, item: site + item })) },
@@ -42,7 +42,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [
       <header>
         <h1>{c.h1}</h1>
         <p class="by">{t.by} · <time datetime={updated}>{t.date}</time></p>
-        <div class="client"><img src={u.logo} alt={client} /><span class:list={['status', { live: u.live }]}>{c.status}</span></div>
+        <div class="client">{u.logo ? <img src={u.logo} alt={client} /> : <b>{client}</b>}<span class:list={['status', { live: u.live }]}>{c.status}</span></div>
       </header>
       <section class="answer" aria-labelledby="short"><h2 id="short">{t.short}</h2><p>{c.answer}</p></section>
       <section><h2>{t.problem}</h2>{c.problem.map((p) => <p>{p}</p>)}</section>
@@ -69,6 +69,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [
   h1 { font-size:clamp(30px,5.4vw,44px); font-weight:900; line-height:1.15; color:#fff; text-wrap:balance; }
   .by { margin-top:16px; font-size:15px; color:#a4aeb8; }
   .client { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:26px; min-height:44px; }
+  .client b { font-size:18px; color:#cfd2d4; }
   .client img { height:40px; width:auto; max-width:200px; object-fit:contain; filter:grayscale(1) brightness(0) invert(1) opacity(.85); }
   .status { padding:4px 12px; border-radius:999px; font-size:14px; font-weight:700; background:#2b2413; color:#ffd166; }
   .status.live { background:#10251a; color:#9aefb7; }
