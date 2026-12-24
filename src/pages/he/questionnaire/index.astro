@@ -44,6 +44,9 @@ import LocalFonts from '../../../components/LocalFonts.astro';
     .steps{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
     .finish{border-top:1px solid var(--line);margin-top:32px;padding-top:26px}.finish label{font-weight:600;display:block;margin-bottom:6px}.finish .row{display:flex;gap:10px}
     .note{border:1px solid #327250;background:#0d251b;color:#b9efce;border-radius:12px;padding:16px 20px;margin-top:20px}
+    .who{border:1px solid #23465e;background:#0b1a26;border-radius:14px;padding:22px;margin-top:28px;max-width:640px}.who h2{font-size:21px;margin-bottom:4px}.who p{color:#c3ced8;font-size:15px;margin-bottom:16px}.who label{display:block;font-weight:600;margin-bottom:6px}.who .f{margin-bottom:14px}
+    .me{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;color:var(--muted)}.me b{color:var(--ink)}.me button{min-height:44px;padding:6px 14px}
+    .q .by{margin:6px 0 0;font-size:13.5px}
     #message{margin:80px auto;text-align:center;font-size:18px;color:var(--muted)}#message button{margin-top:16px}
     @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}nav{position:static;display:flex;overflow-x:auto;padding-bottom:8px}nav button{width:auto;flex:none;border-color:var(--line)}h1{margin-top:30px}.finish .row{flex-direction:column}}
   </style>
@@ -54,7 +57,14 @@ import LocalFonts from '../../../components/LocalFonts.astro';
   <div id="message" role="status">טוען את השאלון…</div>
   <main id="app" hidden>
     <h1 id="title"></h1><p class="intro" id="intro"></p>
-    <details class="ai">
+    <form class="who" id="who" hidden>
+      <h2 id="who-title" tabindex="-1">מי ממלא?</h2><p>כמה אנשים מהחברה יכולים לענות, כל אחד מהמכשיר שלו. ליד כל תשובה יישמר מי ענה.</p>
+      <div class="f"><label for="name">שם מלא</label><input id="name" required minlength="2" maxlength="100" autocomplete="name" /></div>
+      <div class="f"><label for="role">תפקיד בחברה</label><input id="role" required minlength="2" maxlength="90" autocomplete="organization-title" /></div>
+      <button class="main">המשך לשאלון</button>
+    </form>
+    <div class="me" id="me" hidden><span>ממלא/ת: <b id="me-name"></b></span><button id="switch" type="button">החלפה</button></div>
+    <details class="ai" id="ai" hidden>
       <summary>אפשר לענות גם מתוך ה-AI שלכם</summary>
       <div class="in">
         <section>
@@ -73,12 +83,12 @@ import LocalFonts from '../../../components/LocalFonts.astro';
         </section>
       </div>
     </details>
-    <div class="grid">
+    <div class="grid" id="form" hidden>
       <nav id="nav" aria-label="סעיפי השאלון"></nav>
       <div>
         <h2 id="section" tabindex="-1"></h2><div id="questions"></div>
         <div class="steps"><button id="prev" type="button">הקודם</button><button id="next" type="button" class="main">לסעיף הבא</button></div>
-        <form class="finish" id="finish"><label for="name">מי ממלא?</label><div class="row"><input id="name" required maxlength="120" autocomplete="name" placeholder="שם מלא" /><button class="main" id="submit">שליחת השאלון</button></div></form>
+        <form class="finish" id="finish"><button class="main" id="submit">שליחת השאלון</button></form>
         <div class="note" id="done" role="status" hidden>השאלון נשלח, תודה. אפשר להמשיך לערוך תשובות, וכל שינוי יישמר.</div>
       </div>
     </div>
@@ -89,8 +99,16 @@ import LocalFonts from '../../../components/LocalFonts.astro';
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const API = local ? location.origin : 'https://yuvalkesh-links.vercel.app';
   const token = location.hash.slice(1), $ = id => document.getElementById(id);
-  let data, sections = [], current = 0, timer, running = null;
-  const dirty = new Map(); // question id -> {value, via}
+  let data, person = '', sections = [], current = 0, timer, running = null;
+  const dirty = new Map(); // question id -> {value, via, by}
+  const STORE = 'fp-questionnaire-person';
+  const remembered = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+  const credit = q => q.answer.trim() && q.answeredBy ? `ענה/תה: ${q.answeredBy}` : '';
+  function identify(name, role) {
+    person = `${name.trim()}, ${role.trim()}`; try { localStorage.setItem(STORE, JSON.stringify({ name: name.trim(), role: role.trim() })); } catch {}
+    $('me-name').textContent = person; $('who').hidden = true; $('me').hidden = $('ai').hidden = $('form').hidden = false;
+  }
+  function askWho() { const p = remembered(); $('name').value = p.name || ''; $('role').value = p.role || ''; $('who').hidden = false; $('me').hidden = $('ai').hidden = $('form').hidden = true; }
   const say = (text, bad) => { $('save').textContent = text; $('save').classList.toggle('bad', !!bad); };
   async function api(body) {
     const r = await fetch(API + '/api/questionnaire', { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { 'X-Questionnaire-Token': token, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
@@ -114,18 +132,18 @@ import LocalFonts from '../../../components/LocalFonts.astro';
       if (q.hint) { const s = document.createElement('small'); s.id = 'h-' + q.id; s.textContent = q.hint; t.setAttribute('aria-describedby', s.id); d.append(s); }
       t.maxLength = 6000; t.dir = 'auto'; t.value = q.answer;
       t.oninput = () => change(q, t.value); t.onblur = () => { if (dirty.size) flush().catch(() => {}); };
-      d.append(t); return d;
+      const by = document.createElement('small'); by.className = 'by'; by.id = 'by-' + q.id; by.textContent = credit(q); d.append(t, by); return d;
     }));
     $('prev').style.visibility = i ? 'visible' : 'hidden'; $('next').hidden = i === sections.length - 1; $('finish').hidden = i !== sections.length - 1;
     nav(); if (focus) { $('section').focus({ preventScroll: true }); $('section').scrollIntoView({ block: 'start' }); }
   }
-  function change(q, value, via) { q.answer = value; dirty.set(q.id, { value, via }); say('שומר…'); nav(); clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 1500); }
+  function change(q, value, via) { q.answer = value; q.answeredBy = person; dirty.set(q.id, { value, via, by: person }); if ($('by-' + q.id)) $('by-' + q.id).textContent = credit(q); say('שומר…'); nav(); clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 1500); }
   // One request at a time, so an older save can never land after a newer one.
   function flush() { clearTimeout(timer); return running ||= drain().finally(() => { running = null; }); }
   async function drain() {
     while (dirty.size) {
-      const via = [...dirty.values()][0].via, batch = [...dirty].filter(([, v]) => v.via === via);
-      try { await api({ via, answers: Object.fromEntries(batch.map(([id, v]) => [id, v.value])) }); }
+      const { via, by } = [...dirty.values()][0], batch = [...dirty].filter(([, v]) => v.via === via && v.by === by);
+      try { await api({ via, by, answers: Object.fromEntries(batch.map(([id, v]) => [id, v.value])) }); }
       catch (e) { say('השמירה נכשלה, מנסים שוב. אל תסגרו את העמוד.', true); clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 8000); throw e; }
       for (const [id, v] of batch) if (dirty.get(id) === v) dirty.delete(id);
     }
@@ -137,7 +155,7 @@ import LocalFonts from '../../../components/LocalFonts.astro';
     for (const f of fresh.questions) {
       const q = data.questions.find(x => x.id === f.id), t = $('a-' + f.id);
       if (!q || q.answer === f.answer || t === document.activeElement) continue;
-      q.answer = f.answer; if (t) t.value = f.answer;
+      q.answer = f.answer; q.answeredBy = f.answeredBy; if (t) t.value = f.answer; if ($('by-' + f.id)) $('by-' + f.id).textContent = credit(q);
     }
     nav(); $('done').hidden = fresh.status !== 'submitted';
   }
@@ -163,15 +181,18 @@ import LocalFonts from '../../../components/LocalFonts.astro';
       if (!gone) { const b = document.createElement('button'); b.textContent = 'ניסיון נוסף'; b.onclick = start; $('message').append(document.createElement('br'), b); } return;
     }
     sections = [...new Set(data.questions.map(q => q.section))];
-    $('title').textContent = data.title; $('intro').textContent = data.intro; $('mcp').value = `${API}/mcp/q/${token}`; $('name').value = data.submittedBy; $('done').hidden = data.status !== 'submitted';
+    $('title').textContent = data.title; $('intro').textContent = data.intro; $('mcp').value = `${API}/mcp/q/${token}`; $('done').hidden = data.status !== 'submitted';
     $('message').hidden = true; $('app').hidden = false; show(0);
+    const p = remembered(); if (p.name && p.role) identify(p.name, p.role); else askWho();
     setInterval(refresh, 60000); document.addEventListener('visibilitychange', refresh);
   }
+  $('who').onsubmit = e => { e.preventDefault(); if ($('name').value.trim() && $('role').value.trim()) { identify($('name').value, $('role').value); $('section').focus({ preventScroll: true }); } };
+  $('switch').onclick = () => { flush().catch(() => {}); askWho(); $('name').focus(); };
   $('prev').onclick = () => show(current - 1, true); $('next').onclick = () => show(current + 1, true);
   $('copy-mcp').onclick = e => copy(e.currentTarget, $('mcp').value); $('copy-q').onclick = e => copy(e.currentTarget, prompt()); $('import').onclick = importAnswers;
   $('finish').onsubmit = async e => {
     e.preventDefault(); const b = $('submit'); b.disabled = true; b.textContent = 'שולח…';
-    try { await flush(); await api({ submit: true, name: $('name').value }); $('done').hidden = false; say('השאלון נשלח'); }
+    try { await flush(); await api({ submit: true, name: person }); $('done').hidden = false; say('השאלון נשלח'); }
     catch { say('השליחה נכשלה. נסו שוב.', true); }
     b.disabled = false; b.textContent = 'שליחת השאלון';
   };

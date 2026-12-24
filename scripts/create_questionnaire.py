@@ -20,8 +20,8 @@ questions = [(s['title'], q, h) for s in form['sections'] for q, h in s['questio
 rows = [{'fields': {'Key': f"{form['tab']}:q{i}", 'Client': form['client'], 'Token': token, 'Order': i, 'Section': s,
                     'Question ID': f'q{i}', 'Question': q, 'Hint': h}} for i, (s, q, h) in enumerate(questions, 1)]
 run('GOOGLESHEETS_ADD_SHEET', {'spreadsheet_id': SHEET, 'properties': {'title': form['tab'], 'rightToLeft': True}})
-run('GOOGLESHEETS_VALUES_UPDATE', {'spreadsheet_id': SHEET, 'range': f"'{form['tab']}'!A1:F{len(rows) + 1}", 'value_input_option': 'RAW',
-    'values': [['סעיף', 'מספר', 'שאלה', 'תשובה', 'נענה דרך', 'עודכן (UTC)']] + [[s, i, q, '', '', ''] for i, (s, q, _) in enumerate(questions, 1)]})
+run('GOOGLESHEETS_VALUES_UPDATE', {'spreadsheet_id': SHEET, 'range': f"'{form['tab']}'!A1:G{len(rows) + 1}", 'value_input_option': 'RAW',
+    'values': [['סעיף', 'מספר', 'שאלה', 'תשובה', 'נענה דרך', 'עודכן (UTC)', 'מי ענה']] + [[s, i, q, '', '', '', ''] for i, (s, q, _) in enumerate(questions, 1)]})
 for i in range(0, len(rows), 10):
     run('AIRTABLE_CREATE_RECORDS', {'baseId': BASE, 'tableIdOrName': 'Client Questionnaire Answers', 'records': rows[i:i + 10]})
 run('AIRTABLE_CREATE_RECORDS', {'baseId': BASE, 'tableIdOrName': 'Client Questionnaires', 'records': [{'fields': {

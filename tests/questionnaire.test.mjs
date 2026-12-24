@@ -28,7 +28,7 @@ test('saves only changed answers in batches of ten and mirrors the merged state'
  assert.deepEqual(f.of('update').map(c=>c.records.length),[10,1]);
  assert.deepEqual(r.unknown,['nope']);
  const s=f.of('sheet')[0];
- assert.equal(s.range,"'o''tab'!A1:F13");assert.equal(s.values[2][3],'old');assert.equal(s.values[1][3],'=1+1');
+ assert.equal(s.range,"'o''tab'!A1:G13");assert.equal(s.values[2][3],'old');assert.equal(s.values[1][3],'=1+1');
 });
 test('a sheet outage does not lose or fail the Airtable save',async()=>{
  const r=await quiet(()=>save(token,{answers:{q1:'a'}},fake({sheetFails:true})));assert.equal(r.sheet,false);assert.deepEqual(r.saved,['q1']);
@@ -47,10 +47,10 @@ test('MCP handshake, tool list and notifications',async()=>{
 });
 test('MCP saves, reports what is missing and submits',async()=>{
  const f=fake({count:3}),call=(name,args)=>rpc('tools/call',{name,arguments:args},f);
- const saved=JSON.parse((await call('save_answers',{answers:[{id:'q1',answer:'yes'}]})).result.content[0].text);
+ const saved=JSON.parse((await call('save_answers',{answered_by:'Dana, CMO',answers:[{id:'q1',answer:'yes'}]})).result.content[0].text);
  assert.deepEqual(saved,{saved:['q1'],unknown_ids:[],unanswered:['q3']});
  await call('submit_questionnaire',{name:'N'});assert.equal(f.of('update')[1].records[0].fields.Status,'submitted');
- assert.equal((await call('save_answers',{answers:[{id:'q1',answer:' '}]})).result.isError,true);
+ assert.equal((await call('save_answers',{answered_by:'Dana, CMO',answers:[{id:'q1',answer:' '}]})).result.isError,true);
 });
 test('MCP hides internal errors',async()=>{
  const r=await quiet(()=>rpc('tools/call',{name:'get_questionnaire'},{tool:async()=>{throw Error('key abc123');}}));
@@ -77,4 +77,13 @@ test('alert email escapes client text, holds no token, and retries with one idem
  const ok=await sendSubmitAlert(form,{at:'1',env:{RESEND_API_KEY:'k'},fetcher:async(u,o)=>{seen.push(o);return {ok:seen.length>1,status:500};}});
  assert.equal(ok,true);assert.equal(seen.length,2);assert.equal(seen[0].headers['Idempotency-Key'],seen[1].headers['Idempotency-Key']);
  assert.doesNotMatch(seen[0].body,/<img/);assert.doesNotMatch(JSON.stringify(submitEmail(form)),/questionnaire\/#/);
+});
+test('each changed answer records who gave it, and unchanged answers keep their author',async()=>{
+ const f=fake({count:3});await save(token,{by:'Dana, CMO',answers:{q1:'a',q2:'old'}},f);
+ const rows=f.of('update')[0].records;assert.equal(rows.length,1);assert.equal(rows[0].fields['Answered By'],'Dana, CMO');
+ assert.equal(f.of('sheet')[0].values[1][6],'Dana, CMO');assert.equal(f.of('sheet')[0].values[0][6],'מי ענה');
+});
+test('MCP refuses to save without knowing who is answering',async()=>{
+ const f=fake(),r=await rpc('tools/call',{name:'save_answers',arguments:{answers:[{id:'q1',answer:'a'}]}},f);
+ assert.equal(r.result.isError,true);assert.match(r.result.content[0].text,/name and role/);assert.equal(f.of('update').length,0);
 });
