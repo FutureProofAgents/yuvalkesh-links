@@ -69,7 +69,7 @@ import LocalFonts from '../../../components/LocalFonts.astro';
       <div class="in">
         <section>
           <h3>חיבור ישיר ב-MCP (Claude, ChatGPT וכלים תומכים)</h3>
-          <ol><li>פותחים את הגדרות ה-Connectors ומוסיפים Connector מותאם אישית.</li><li>מדביקים את הכתובת הזאת. אין צורך בהתחברות.</li><li>כותבים בצ'אט: "בוא נמלא את השאלון של FutureProof".</li></ol>
+          <ol><li>מעתיקים את הכתובת שלמטה.</li><li>ב-ChatGPT: נכנסים ל-<bdi>Plugins</bdi>, לוחצים <bdi>Add</bdi> ואז <bdi>Add custom MCP server</bdi>. נותנים שם, מדביקים את הכתובת, ובשדה <bdi>Authentication</bdi> בוחרים <bdi>No authentication</bdi>. מאשרים, ולוחצים <bdi>Create as a plugin</bdi> ואז <bdi>Connect</bdi>.</li><li>ב-Claude: נכנסים להגדרות, <bdi>Connectors</bdi>, מוסיפים <bdi>Custom connector</bdi> ומדביקים את הכתובת. אין צורך בהתחברות.</li><li>פותחים צ'אט חדש וכותבים: "בוא נמלא את השאלון של FutureProof".</li></ol>
           <div class="copy"><input id="mcp" readonly aria-label="כתובת MCP" /><button id="copy-mcp" type="button">העתקה</button></div>
           <p style="margin-top:8px">בחשבון ארגוני ייתכן שמנהל המערכת צריך לאשר את החיבור. הכתובת נותנת גישה לתשובות, אז שתפו אותה רק עם מי שממלא.</p>
         </section>
