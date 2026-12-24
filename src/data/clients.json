@@ -11,7 +11,7 @@
   { "en": "Spero & Co.", "he": "Spero & Co.", "logo": "/logos/spero.png", "showName": true },
   { "en": "Diviners", "he": "Diviners", "logo": "/logos/diviners.png", "showName": true },
   { "en": "Diesenhaus", "he": "דיזנהאוז" },
-  { "en": "Bar Amana", "he": "בנייני בר אמנה" },
+  { "en": "Amana", "he": "אמנה", "logo": "/logos/amana.png", "size": "tall" },
   { "en": "iPracticom", "he": "iPracticom", "logo": "/logos/ipracticom.svg" },
   { "en": "Spark Founder Lab", "he": "Spark Founder Lab" }
 ]
