@@ -1,66 +1,95 @@
 ---
 interface Props { lang: 'he' | 'en' }
-const he = Astro.props.lang === 'he';
-// Channel 10's own upload, limited to Yuval's segment (43:06 to 49:56).
-const src = `https://www.youtube-nocookie.com/embed/xzQQ1LVn2vU?start=2586&end=2996&rel=0&hl=${he ? 'he' : 'en&cc_load_policy=1&enablejsapi=1'}`;
-const points = [
-  ['Why the Pope is talking about AI', 'Popes write to the world about the issue of their time. It was the industrial revolution, then climate. Now it is artificial intelligence.'],
-  ['The people building it are unsure too', 'Even at Anthropic, they admit they do not fully know what happens inside the black box they are developing.'],
-  ['What companies tell him', 'Everyone already uses AI, from high-tech firms to large enterprises. Privately they ask what it is really doing, and where that leaves them.'],
-  ['Which jobs change first', 'Work built on text and thinking: developers and content creators. Drivers and physical work follow as robotics matures.'],
-  ['Who sets the limits', 'He is not sure governments will. They work with the AI companies too, and money has a strong voice.'],
-  ['What it means for a business', 'The field moves every week. No one can see six months ahead, so companies focus on staying relevant today.'],
+const { lang } = Astro.props;
+const he = lang === 'he';
+// Channel 10's own uploads, limited to Yuval's segments. Newest first.
+const interviews = [
+  {
+    id: 'xzQQ1LVn2vU', start: 2586, end: 2996,
+    title: { en: 'The Pope, Anthropic and the fear of AI', he: 'האפיפיור, Anthropic והפחד מבינה מלאכותית' },
+    date: { en: '1 June 2026', he: '1 ביוני 2026' },
+    points: [
+      ['Why the Pope is talking about AI', 'Popes write to the world about the issue of their time. It was the industrial revolution, then climate. Now it is artificial intelligence.'],
+      ['The people building it are unsure too', 'Even at Anthropic, they admit they do not fully know what happens inside the black box they are developing.'],
+      ['What companies tell him', 'Everyone already uses AI, from high-tech firms to large enterprises. Privately they ask what it is really doing, and where that leaves them.'],
+      ['Which jobs change first', 'Work built on text and thinking: developers and content creators. Drivers and physical work follow as robotics matures.'],
+      ['Who sets the limits', 'He is not sure governments will. They work with the AI companies too, and money has a strong voice.'],
+      ['What it means for a business', 'The field moves every week. No one can see six months ahead, so companies focus on staying relevant today.'],
+    ],
+  },
+  {
+    id: 'IUKNhlMYDyY', start: 1541, end: 2170,
+    title: { en: 'Anthropic, the company setting the pace', he: 'Anthropic, החברה שמכתיבה את הקצב' },
+    date: { en: '13 May 2026', he: '13 במאי 2026' },
+    points: [
+      ['Why it grew so fast', 'Claude Code lets people with no technical background build working software. Far more people can now turn an idea into a product.'],
+      ['Where the money goes', 'Much of the income is spent on cloud, chips and electricity. He sees the company as building infrastructure that many other products will run on.'],
+      ['Safety and ambition', 'He believes the company saw how much it could build, and did not keep all the brakes it had promised.'],
+      ['Is this the end of software companies?', 'Not so fast. There are still few examples of profitable products built this way, and software companies are adding AI too.'],
+      ['Who is really earning', 'The test is a customer who pays. Many people are building, and far fewer are making money from it.'],
+      ['Who will do well', 'Copywriters, accountants and lawyers who know how to work with these tools will still find work.'],
+    ],
+  },
 ];
+const src = (v: (typeof interviews)[number]) => `https://www.youtube-nocookie.com/embed/${v.id}?start=${v.start}&end=${v.end}&rel=0&hl=${he ? 'he' : 'en&cc_load_policy=1&enablejsapi=1'}`;
 ---
 <section class="tv" dir={he ? 'rtl' : 'ltr'} aria-labelledby="tv-title">
-  <div class="section-title">{he ? 'בטלוויזיה' : 'ON TV'}</div>
-  <h2 id="tv-title">{he ? 'האפיפיור, Anthropic והפחד מבינה מלאכותית' : 'The Pope, Anthropic and the fear of AI'}</h2>
-  <p>{he
-    ? 'יובל מתארח אצל דני רופ בתוכנית ״הדבר הבא״ בערוץ 10, 1 ביוני 2026.'
-    : 'Yuval on “The Next Big Thing” with Danny Roup, Channel 10 Israel, 1 June 2026. In Hebrew, with automatic English subtitles.'}</p>
-  <div class="tv-frame"><iframe data-tv={he ? undefined : 'en'} src={src} title={he ? 'יובל קשטכר בראיון אצל דני רופ, ערוץ 10' : 'Yuval Keshtcher interviewed by Danny Roup on Channel 10 Israel'} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  {!he && <div class="tv-points"><h3>What Yuval says, in English</h3><dl>{points.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>}
+  <h2 id="tv-title" class="section-title">{he ? 'בטלוויזיה' : 'ON TV'}</h2>
+  <p class="intro">{he ? 'יובל אצל דני רופ בתוכנית ״הדבר הבא״, ערוץ 10.' : 'Yuval on “The Next Big Thing” with Danny Roup, Channel 10 Israel. In Hebrew, with automatic English subtitles.'}</p>
+  {interviews.map((v) => <article>
+    <h3>{v.title[lang]}</h3>
+    <p class="date">{v.date[lang]}</p>
+    <div class="tv-frame"><iframe data-tv={he ? undefined : 'en'} src={src(v)} title={he ? `יובל קשטכר בראיון אצל דני רופ, ${v.date.he}` : `Yuval Keshtcher interviewed by Danny Roup, ${v.date.en}`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    {!he && <details><summary>What Yuval says, in English</summary><dl>{v.points.map(([k, d]) => <div><dt>{k}</dt><dd>{d}</dd></div>)}</dl></details>}
+  </article>)}
 </section>
 {!he && <script is:inline>
   // YouTube translates the Hebrew captions; ask for English once its caption module is ready.
   (function () {
-    var frame = document.querySelector('iframe[data-tv="en"]');
-    if (!frame || !('IntersectionObserver' in window)) return;
-    function start() {
-      var asked = 0;
-      function english(player) {
-        if (asked > 2) return;
-        asked++;
-        try {
-          player.loadModule('captions');
-          player.setOption('captions', 'track', { languageCode: 'iw', kind: 'asr', translationLanguage: { languageCode: 'en', languageName: 'English' } });
-        } catch (e) { /* The video still plays, and the English summary is below it. */ }
-      }
-      function attach() {
-        var player = new window.YT.Player(frame, { events: { onStateChange: function (event) {
+    var frames = Array.prototype.slice.call(document.querySelectorAll('iframe[data-tv="en"]'));
+    if (!frames.length || !('IntersectionObserver' in window)) return;
+    function english(player) {
+      try {
+        player.loadModule('captions');
+        player.setOption('captions', 'track', { languageCode: 'iw', kind: 'asr', translationLanguage: { languageCode: 'en', languageName: 'English' } });
+      } catch (e) { /* The video still plays, and the English summary is below it. */ }
+    }
+    function attach() {
+      window.fpTvPlayers = frames.map(function (frame) {
+        var asked = false;
+        return new window.YT.Player(frame, { events: { onStateChange: function (event) {
           // The caption module loads just after playback starts, so ask twice.
-          if (event.data === 1 && !asked) [800, 3000].forEach(function (ms) { setTimeout(function () { english(event.target); }, ms); });
+          if (event.data !== 1 || asked) return;
+          asked = true;
+          [800, 3000].forEach(function (ms) { setTimeout(function () { english(event.target); }, ms); });
         } } });
-        window.fpTvPlayer = player;
-      }
+      });
+    }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
       if (window.YT && window.YT.Player) return attach();
       window.onYouTubeIframeAPIReady = attach;
       var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true; document.head.append(s);
-    }
-    var io = new IntersectionObserver(function (entries) { if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px' });
-    io.observe(frame);
+    }, { rootMargin: '600px' });
+    frames.forEach(function (frame) { io.observe(frame); });
   })();
 </script>}
 <style>
   .tv { text-align:center; }
-  .tv h2 { font-size:28px; font-weight:900; color:#fff; margin:0 0 10px; line-height:1.25; }
-  .tv p { max-width:560px; margin:0 auto 22px; font-size:17px; line-height:1.7; color:#cfd2d4; }
+  .intro { max-width:560px; margin:0 auto; font-size:17px; line-height:1.7; color:#cfd2d4; }
+  article { margin-top:32px; }
+  article + article { margin-top:48px; }
+  h3 { font-size:26px; font-weight:900; color:#fff; margin:0 0 6px; line-height:1.25; text-wrap:balance; }
+  .date { margin:0 0 18px; font-size:15px; color:#a4aeb8; }
   .tv-frame { aspect-ratio:16/9; border:1px solid #292e34; border-radius:16px; overflow:hidden; background:#0b0e11; }
   .tv-frame iframe { display:block; width:100%; height:100%; border:0; }
-  .tv-points { text-align:start; margin-top:26px; }
-  .tv-points h3 { font-size:18px; font-weight:800; color:#fff; margin:0 0 14px; }
-  .tv-points dl { display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; margin:0; }
-  .tv-points dt { font-size:15px; font-weight:700; color:#e7e9ea; margin-bottom:4px; }
-  .tv-points dd { margin:0; font-size:15px; line-height:1.6; color:#b4bac0; }
-  @media (max-width:600px) { .tv-points dl { grid-template-columns:1fr; } }
+  details { text-align:start; margin-top:14px; }
+  summary { min-height:44px; display:flex; align-items:center; font-size:16px; font-weight:700; color:#61baff; cursor:pointer; }
+  summary::before { content:'+'; margin-inline-end:10px; font-size:20px; }
+  details[open] summary::before { content:'–'; }
+  dl { display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; margin:8px 0 0; }
+  dt { font-size:15px; font-weight:700; color:#e7e9ea; margin-bottom:4px; }
+  dd { margin:0; font-size:15px; line-height:1.6; color:#b4bac0; }
+  @media (max-width:600px) { dl { grid-template-columns:1fr; } }
 </style>
