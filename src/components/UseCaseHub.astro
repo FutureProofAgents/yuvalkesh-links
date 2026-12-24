@@ -1,0 +1,31 @@
+---
+import UseCaseHead from './UseCaseHead.astro';
+import UseCaseCards from './UseCaseCards.astro';
+import PageHeader from './PageHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import { whatsapp } from '../lib/whatsapp';
+import { useCases, useCasePath } from '../lib/use-cases';
+interface Props { lang: 'he' | 'en' }
+const { lang } = Astro.props;
+const he = lang === 'he';
+const site = Astro.site!.href.replace(/\/$/, '');
+const t = he
+  ? { title: 'הטמעת בינה מלאכותית בעסקים: סיפורי לקוח לפי תחום', desc: 'איך חברות ומשרדים בישראל ובארצות הברית מטמיעים סוכני AI: עורכי דין, רואי חשבון, יזמי בנייה, ביטוח, הון סיכון, גיוס, כוח אדם ושיווק.', h1: 'הטמעת בינה מלאכותית, תחום אחרי תחום', lead: 'כל עמוד מספר על לקוח אחד: מה הייתה הבעיה, איך ניגשנו אליה, מה נבנה ומה נשאר אצל אנשים. כשפרויקט עדיין בבנייה, כתוב את זה.', cta: 'התחום שלכם לא כאן? כתבו לנו' }
+  : { title: 'AI Use Cases by Industry: Real Implementation Stories', desc: 'How companies in Israel and the US use AI agents: law firms, accountants, construction developers, insurance, venture capital, recruiting, workforce and marketing.', h1: 'AI implementation, one industry at a time', lead: 'Each page follows one client: what was difficult, how we approached it, what was built and what stayed with people. When a project is still being built, we say so.', cta: 'Your industry is not here? Message us' };
+const wa = whatsapp(he ? 'היי יובל, ראיתי את סיפורי הלקוח ואשמח לדבר על התחום שלי' : 'Hi Yuval, I saw your use cases and I would like to talk about my industry');
+const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.h1, description: t.desc, inLanguage: lang, url: site + useCasePath('', lang), publisher: { '@type': 'Organization', name: 'FutureProof Agents', url: `${site}/` }, mainEntity: { '@type': 'ItemList', itemListElement: useCases.map((u, n) => ({ '@type': 'ListItem', position: n + 1, name: u[lang].h1, url: site + useCasePath(u.slug, lang) })) } };
+---
+<!DOCTYPE html>
+<html lang={lang} dir={he ? 'rtl' : 'ltr'}>
+<head><UseCaseHead lang={lang} title={t.title} desc={t.desc} en={useCasePath('', 'en')} he={useCasePath('', 'he')} jsonLd={jsonLd} /></head>
+<body class="fp-site-page">
+  <PageHeader lang={lang} alternatePath={useCasePath('', he ? 'en' : 'he')} />
+  <main class="hub"><h1>{t.h1}</h1><p>{t.lead}</p><UseCaseCards lang={lang} heading="h2" /><a class="cta" href={wa} target="_blank" rel="noopener noreferrer">{t.cta}</a></main>
+  <SiteFooter lang={lang} />
+</body>
+</html>
+<style>
+  .hub { width:100%; max-width:1000px; } h1 { font-size:clamp(32px,6vw,50px); font-weight:900; line-height:1.12; color:#fff; text-wrap:balance; }
+  .hub > p { max-width:640px; margin:18px 0 40px; font-size:19px; line-height:1.65; color:#cfd2d4; }
+  .cta { display:inline-flex; align-items:center; min-height:52px; margin-top:40px; padding:12px 28px; border-radius:999px; background:#25d366; color:#04210f; font-size:17px; font-weight:800; text-decoration:none; } .cta:hover { background:#3be07a; }
+</style>

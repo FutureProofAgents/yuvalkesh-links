@@ -1,0 +1,32 @@
+---
+import LocalFonts from './LocalFonts.astro';
+interface Props { lang: 'he' | 'en'; title: string; desc: string; en: string; he: string; type?: string; jsonLd: object }
+const { lang, title, desc, en, he, type = 'website', jsonLd } = Astro.props;
+const site = Astro.site!.href.replace(/\/$/, '');
+const url = site + (lang === 'he' ? he : en);
+---
+<script is:inline defer src="/scripts/analytics.js"></script>
+<meta charset="UTF-8" />
+<script is:inline>(function(){var h=location.hostname;if(h==='futureproofagents.com'||h==='localhost'||h==='127.0.0.1')return;location.replace('https://futureproofagents.com'+location.pathname+location.search+location.hash);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{title}</title>
+<meta name="description" content={desc} />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href={url} />
+<link rel="alternate" hreflang="en" href={site + en} />
+<link rel="alternate" hreflang="he" href={site + he} />
+<link rel="alternate" hreflang="x-default" href={site + en} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={desc} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content={lang === 'he' ? 'he_IL' : 'en_US'} />
+<meta property="og:image" content={`${site}/avatar.jpg`} />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#000000" />
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+<LocalFonts hebrew={lang === 'he'} primary={lang === 'he' ? 'heebo' : 'inter'} />
+<style is:inline>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Heebo,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#000;color:#e7e9ea}html[lang=en] body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}</style>

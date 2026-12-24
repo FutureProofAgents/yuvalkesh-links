@@ -1,5 +1,5 @@
 ---
-import CaseStudyLinks from '../components/CaseStudyLinks.astro';
+import UseCaseCards from '../components/UseCaseCards.astro';
 import TvInterview from '../components/TvInterview.astro';
 import ClientLogos from '../components/ClientLogos.astro';
 import ChallengeInvite from '../components/ChallengeInvite.astro';
@@ -623,9 +623,12 @@ const jsonLd = {
       </div>
     </section>
 
-    <!-- CASE STUDIES -->
+    <!-- USE CASES -->
     <hr class="divider fade" style="animation-delay:0.5s" />
-    <CaseStudyLinks lang="en" />
+    <section class="fade" style="animation-delay:0.5s">
+      <h2 class="section-title">USE CASES BY INDUSTRY</h2>
+      <UseCaseCards lang="en" />
+    </section>
 
     <!-- 5. THE TEAM -->
     <hr class="divider fade" style="animation-delay:0.51s" />

@@ -1,0 +1,23 @@
+---
+import { useCases, useCasePath, clientName } from '../lib/use-cases';
+interface Props { lang: 'he' | 'en'; heading?: 'h2' | 'h3' }
+const { lang, heading: H = 'h3' } = Astro.props;
+---
+<div class="cards">
+  {useCases.map((u) => <a href={useCasePath(u.slug, lang)}>
+    <span class="tag">{u[lang].tag}</span>
+    <H>{u[lang].h1}</H>
+    <span class="text">{u[lang].card}</span>
+    <span class="foot"><b dir="auto">{clientName(u, lang)}</b><i class:list={{ live: u.live }}>{u[lang].status}</i></span>
+  </a>)}
+</div>
+<style>
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px; text-align:start; }
+  a { display:flex; flex-direction:column; gap:8px; padding:22px; border:1px solid #2f3336; border-radius:16px; background:#16181c; text-decoration:none; transition:border-color .2s ease; }
+  a:hover { border-color:#1d9bf0; }
+  .tag { font-size:14px; font-weight:700; color:#61baff; }
+  h2,h3 { font-size:18px; font-weight:800; line-height:1.35; color:#fff; margin:0; }
+  .text { font-size:15px; line-height:1.6; color:#c6cbd0; }
+  .foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:8px; }
+  .foot b { font-size:14px; color:#a4aeb8; } i { font-style:normal; font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:#2b2413; color:#ffd166; } i.live { background:#10251a; color:#9aefb7; }
+</style>

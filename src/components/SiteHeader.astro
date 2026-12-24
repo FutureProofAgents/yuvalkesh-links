@@ -8,6 +8,7 @@ const prefix = he ? '/he' : '';
   <a class="fp-brand" href={`${prefix}/`} dir="ltr" aria-label="FutureProof Agents — Home"><img src="/favicon.svg" width="32" height="32" alt="" /><span>FutureProof <b>Agents</b></span></a>
   <nav class="fp-nav" aria-label={he ? 'ניווט ראשי' : 'Main navigation'}>
     <a href={`${prefix}/`} aria-current={active === 'home' ? 'page' : undefined}>{he ? 'ראשי' : 'Home'}</a>
+    <a href={`${prefix}/use-cases/`}>{he ? 'סיפורי לקוח' : 'Use cases'}</a>
     <a href={`${prefix}/blog/`} aria-current={active === 'blog' ? 'page' : undefined}>{he ? 'בלוג' : 'Blog'}</a>
     <a href={`${prefix}/workshops/`} aria-current={active === 'workshops' ? 'page' : undefined}>{he ? 'סדנאות' : 'Workshops'}</a>
     <a class="fp-signup" href={`${prefix}/newsletter/#subscribe`} aria-label={he ? 'הרשמה לניוזלטר' : 'Subscribe to the newsletter'} aria-current={active === 'newsletter' ? 'page' : undefined}>{he ? 'ניוזלטר' : 'Newsletter'}</a>
@@ -24,6 +25,7 @@ const prefix = he ? '/he' : '';
 .fp-nav a:hover{background:#161d25;color:white}.fp-nav a[aria-current=page]{background:#12283a;border-color:#23465e;color:#83ceff}.fp-nav .fp-language{border-color:#303943;margin-inline-start:10px;color:#e7edf4}
 .fp-header a:focus-visible{outline:3px solid #61baff;outline-offset:3px}
 @media(max-width:700px){.fp-header{flex-direction:column;align-items:flex-start;gap:16px;padding-block:20px}.fp-nav{width:100%;justify-content:space-between;gap:4px}.fp-nav a{padding:10px 11px;font-size:13px}.fp-nav .fp-language{margin-inline-start:0}.fp-brand{font-size:18px}}
+@media(max-width:700px){.fp-nav{flex-wrap:wrap;justify-content:flex-start;gap:6px}.fp-nav .fp-language{margin-inline-start:0}}
 @media(max-width:360px){.fp-nav a{padding-inline:8px;font-size:12px}}
 .fp-nav a.fp-signup{border-color:#27563b;color:#9aefb7;background:#10251a}.fp-nav a.fp-signup:hover{background:#173b25;color:#c0fcd4}
 </style>

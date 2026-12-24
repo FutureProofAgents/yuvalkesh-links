@@ -1,6 +1,0 @@
----
-import CaseStudyPage from '../../components/CaseStudyPage.astro';
-import studies from '../../data/case-studies.json';
-export const getStaticPaths = () => studies.map((study) => ({ params: { slug: study.slug }, props: { study } }));
----
-<CaseStudyPage lang="en" study={Astro.props.study} />

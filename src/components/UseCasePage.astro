@@ -1,0 +1,88 @@
+---
+import UseCaseHead from './UseCaseHead.astro';
+import PageHeader from './PageHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import { whatsapp } from '../lib/whatsapp';
+import { useCases, useCasePath, clientName, updated, type UseCase } from '../lib/use-cases';
+interface Props { lang: 'he' | 'en'; useCase: UseCase }
+const { lang, useCase: u } = Astro.props;
+const he = lang === 'he';
+const c = u[lang];
+const client = clientName(u, lang);
+const site = Astro.site!.href.replace(/\/$/, '');
+const path = useCasePath(u.slug, lang), url = site + path;
+const home = he ? '/he/' : '/';
+const hub = useCasePath('', lang);
+const t = he
+  ? { home: 'ראשי', hub: 'סיפורי לקוח', short: 'התשובה הקצרה', problem: 'הבעיה', story: u.live ? 'איך עשינו את זה' : 'איך אנחנו עושים את זה', does: u.live ? 'מה המערכת עושה' : 'מה המערכת תעשה', human: 'מה נשאר אצל אנשים', result: 'איפה זה עומד היום', how: 'איך מתחילים אצלכם', faq: 'שאלות נפוצות', more: 'עוד סיפורי לקוח', cta: 'דברו איתנו בוואטסאפ', by: 'מאת יובל קשטכר', date: '24 בדצמבר 2026', related: 'לקריאה נוספת', client: 'הלקוח' }
+  : { home: 'Home', hub: 'Use cases', short: 'The short answer', problem: 'The problem', story: u.live ? 'How we did it' : 'How we are doing it', does: u.live ? 'What the system does' : 'What the system will do', human: 'What stays with people', result: 'Where it stands today', how: 'How it could start in your company', faq: 'Common questions', more: 'More use cases', cta: 'Message us on WhatsApp', by: 'By Yuval Keshtcher', date: '24 December 2026', related: 'Related solution', client: 'Client' };
+const steps = he
+  ? [['ממפים', 'יושבים עם מי שעושה את העבודה ומבינים איפה הזמן הולך.'], ['בוחרים ניצחון ראשון', 'תהליך אחד, עם תוצאה שאפשר לבדוק.'], ['בונים ובוחנים', 'מול דוגמאות אמיתיות, עם אישור אנושי.'], ['מוסרים ומרחיבים', 'המערכת, הקוד והחשבונות שלכם. ממשיכים רק אחרי שהערך ברור.']]
+  : [['Map the work', 'We sit with the people who do it and learn where the time goes.'], ['Choose a first win', 'One process, with a result you can check.'], ['Build and test', 'Against real examples, with human approval.'], ['Hand over and expand', 'The system, code and accounts are yours. We continue only when the value is clear.']];
+const i = useCases.indexOf(u);
+const others = [1, 2, 3, 4].map((n) => useCases[(i + n) % useCases.length]);
+const wa = whatsapp(he ? `היי יובל, קראתי על ${c.tag} (${client}) ואשמח לדבר על העסק שלי` : `Hi Yuval, I read your use case about ${c.tag.toLowerCase()} (${client}) and I would like to talk about my business`);
+const org = { '@type': 'Organization', '@id': `${site}/#organization`, name: 'FutureProof Agents', url: `${site}/`, logo: `${site}/apple-touch-icon.png` };
+const jsonLd = { '@context': 'https://schema.org', '@graph': [
+  org,
+  { '@type': 'Article', '@id': `${url}#article`, headline: c.h1, description: c.desc, abstract: c.answer, inLanguage: lang, datePublished: updated, dateModified: updated, mainEntityOfPage: url, articleSection: c.tag, image: `${site}/yuval-keshtcher.jpg`, author: { '@type': 'Person', name: 'Yuval Keshtcher', alternateName: 'יובל קשטכר', url: `${site}/`, jobTitle: 'AI Consultant & Implementer' }, publisher: { '@id': `${site}/#organization` }, mentions: { '@type': 'Organization', name: client } },
+  { '@type': 'Service', name: c.metaTitle.split(':')[0], serviceType: he ? 'הטמעת בינה מלאכותית וסוכני AI' : 'AI agent implementation', description: c.desc, provider: { '@id': `${site}/#organization` }, audience: { '@type': 'BusinessAudience', audienceType: c.tag }, areaServed: ['IL', 'US'], url },
+  { '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@type': 'BreadcrumbList', itemListElement: [[t.home, home], [t.hub, hub], [c.tag, path]].map(([name, item], n) => ({ '@type': 'ListItem', position: n + 1, name, item: site + item })) },
+] };
+---
+<!DOCTYPE html>
+<html lang={lang} dir={he ? 'rtl' : 'ltr'}>
+<head><UseCaseHead lang={lang} title={c.metaTitle} desc={c.desc} en={useCasePath(u.slug, 'en')} he={useCasePath(u.slug, 'he')} type="article" jsonLd={jsonLd} /></head>
+<body class="fp-site-page">
+  <PageHeader lang={lang} alternatePath={useCasePath(u.slug, he ? 'en' : 'he')} />
+  <main class="uc">
+    <nav class="crumbs" aria-label={he ? 'מיקום באתר' : 'Breadcrumb'}><a href={home}>{t.home}</a><span aria-hidden="true">/</span><a href={hub}>{t.hub}</a><span aria-hidden="true">/</span><span aria-current="page">{c.tag}</span></nav>
+    <article>
+      <header>
+        <h1>{c.h1}</h1>
+        <p class="by">{t.by} · <time datetime={updated}>{t.date}</time></p>
+        <div class="client"><img src={u.logo} alt={client} /><span class:list={['status', { live: u.live }]}>{c.status}</span></div>
+      </header>
+      <section class="answer" aria-labelledby="short"><h2 id="short">{t.short}</h2><p>{c.answer}</p></section>
+      <section><h2>{t.problem}</h2>{c.problem.map((p) => <p>{p}</p>)}</section>
+      <section><h2>{t.story}</h2>{c.story.map(([h, p]) => <><h3>{h}</h3><p>{p}</p></>)}</section>
+      <section><h2>{t.does}</h2><dl>{c.does.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
+      <section><h2>{t.human}</h2><p>{c.human}</p></section>
+      <section><h2>{t.result}</h2><p>{c.result}</p>{c.quote && <blockquote><p dir="ltr">“{c.quote.text}”</p><footer>{c.quote.who}</footer></blockquote>}</section>
+      <section><h2>{t.how}</h2><ol>{steps.map(([k, v]) => <li><b>{k}</b><span>{v}</span></li>)}</ol><a class="cta" href={wa} target="_blank" rel="noopener noreferrer">{t.cta}</a></section>
+      <section><h2>{t.faq}</h2>{c.faq.map(([q, a]) => <div class="qa"><h3>{q}</h3><p>{a}</p></div>)}</section>
+    </article>
+    <nav class="more" aria-label={t.more}><h2>{t.more}</h2>
+      {others.map((o) => <a href={useCasePath(o.slug, lang)}><b>{o[lang].tag}</b><span>{o[lang].h1}</span></a>)}
+      {!he && <a href={u.related}><b>{t.related}</b><span>See how we approach this kind of project</span></a>}
+      <a href={hub}><b>{he ? 'כל סיפורי הלקוח' : 'All use cases'}</b></a>
+    </nav>
+  </main>
+  <SiteFooter lang={lang} />
+</body>
+</html>
+<style>
+  .uc { width:100%; max-width:720px; }
+  .crumbs { display:flex; flex-wrap:wrap; gap:8px; font-size:14px; color:#a4aeb8; margin-bottom:28px; }
+  .crumbs a { color:#a4aeb8; } .crumbs a:hover { color:#61baff; }
+  h1 { font-size:clamp(30px,5.4vw,44px); font-weight:900; line-height:1.15; color:#fff; text-wrap:balance; }
+  .by { margin-top:16px; font-size:15px; color:#a4aeb8; }
+  .client { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:26px; min-height:44px; }
+  .client img { height:40px; width:auto; max-width:200px; object-fit:contain; filter:grayscale(1) brightness(0) invert(1) opacity(.85); }
+  .status { padding:4px 12px; border-radius:999px; font-size:14px; font-weight:700; background:#2b2413; color:#ffd166; }
+  .status.live { background:#10251a; color:#9aefb7; }
+  section { margin-top:52px; }
+  .answer { margin-top:34px; padding:24px; border:1px solid #23465e; border-radius:16px; background:#0c1a25; }
+  .answer h2 { font-size:16px; color:#83ceff; margin-bottom:8px; } .answer p { font-size:18px; color:#f1f4f6; }
+  h2 { font-size:26px; font-weight:800; color:#fff; line-height:1.3; margin-bottom:14px; }
+  h3 { font-size:19px; font-weight:700; color:#fff; line-height:1.4; margin-top:26px; margin-bottom:6px; }
+  section p { font-size:17px; line-height:1.75; color:#d6d9db; } section p + p { margin-top:14px; }
+  dl > div { padding:16px 0; border-top:1px solid #292e34; } dl > div:last-child { border-bottom:1px solid #292e34; }
+  dt { font-size:17px; font-weight:700; color:#fff; } dd { margin-top:4px; font-size:16px; line-height:1.65; color:#b4bac0; }
+  blockquote { margin-top:22px; padding-inline-start:18px; border-inline-start:3px solid #1d9bf0; } blockquote p { font-size:19px; color:#fff; } blockquote footer { margin-top:6px; font-size:15px; color:#a4aeb8; }
+  ol { padding-inline-start:22px; } li { padding:6px 0; font-size:17px; line-height:1.65; } li::marker { color:#61baff; font-weight:700; } li b { color:#fff; margin-inline-end:8px; } li span { color:#b4bac0; }
+  .cta { display:inline-flex; align-items:center; min-height:52px; margin-top:24px; padding:12px 28px; border-radius:999px; background:#25d366; color:#04210f; font-size:17px; font-weight:800; text-decoration:none; } .cta:hover { background:#3be07a; }
+  .qa + .qa { border-top:1px solid #292e34; margin-top:18px; } .qa h3 { margin-top:18px; }
+  .more { margin-top:64px; } .more a { display:flex; flex-direction:column; gap:3px; padding:16px 0; border-top:1px solid #292e34; text-decoration:none; } .more b { color:#fff; font-size:16px; } .more span { color:#a4aeb8; font-size:15px; line-height:1.5; } .more a:hover span,.more a:hover b { color:#61baff; }
+</style>
