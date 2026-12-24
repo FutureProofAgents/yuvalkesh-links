@@ -6,6 +6,12 @@ services:
     staticPublishPath: ./dist
     routes:
       - type: redirect
+        source: /eli-vered-hazan
+        destination: /he/
+      - type: redirect
+        source: /eli-vered-hazan/
+        destination: /he/
+      - type: redirect
         source: /blog/ai-agent-security-basics-he
         destination: /he/blog/ai-agent-security-basics-he/
       - type: redirect

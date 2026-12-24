@@ -6,8 +6,8 @@ import {readFileSync} from 'node:fs';
 const source = readFileSync(new URL('../public/scripts/analytics.js', import.meta.url), 'utf8');
 const destination = 'AW-17412494065/6TS5CJul05UdEPGl9u5A';
 const lead = '853c557b-0967-418c-9d0e-29b7954b8201';
-function page({ads = true, stored = {}, blockedStorage = false, hostname = 'futureproofagents.com', noindex = false, project = '', search = '?gclid=click-123&email=secret@example.com'} = {}) {
-  const makeElement = (tag) => ({tag, children: [], dataset: {}, setAttribute() {}, append(...children) {this.children.push(...children);}});
+function page({ads = true, stored = {}, blockedStorage = false, hostname = 'futureproofagents.com', noindex = false, project = '', search = '?gclid=click-123&email=secret@example.com', zone = 'Asia/Jerusalem'} = {}) {
+  const makeElement = (tag) => ({tag, children: [], dataset: {}, setAttribute() {}, append(...children) {children.forEach(c => {c.parent = this;}); this.children.push(...children);}, remove() {this.parent.children.splice(this.parent.children.indexOf(this), 1);}});
   const listeners = {};
   const toggle = {dataset: {on: 'on', off: 'off'}};
   const document = {head: makeElement('head'), body: makeElement('body'), documentElement: {lang: 'en'},
@@ -17,7 +17,7 @@ function page({ads = true, stored = {}, blockedStorage = false, hostname = 'futu
   document.body.dataset.project = project;
   const localStorage = {getItem(k) {if (blockedStorage) throw Error('blocked'); return stored[k] ?? null;}, setItem(k, v) {if (blockedStorage) throw Error('blocked'); stored[k] = v;}};
   const window = {};
-  vm.runInNewContext(source, {window, document, localStorage, location: {hostname, origin: `https://${hostname}`, pathname: '/ai-for-accounting-firms/', search}, URL, URLSearchParams});
+  vm.runInNewContext(source, {window, document, localStorage, location: {hostname, origin: `https://${hostname}`, pathname: '/ai-for-accounting-firms/', search}, URL, URLSearchParams, Intl: {DateTimeFormat: () => ({resolvedOptions: () => ({timeZone: zone})})}});
   const commands = () => (window.dataLayer || []).map(x => Array.from(x));
   const conversions = () => commands().filter(x => x[0] === 'event' && x[1] === 'conversion');
   return {window, document, stored, commands, conversions, toggle, listeners};
@@ -132,5 +132,44 @@ test('sector pages retain the correct ICP without contact data in analytics', ()
     assert.equal(JSON.stringify(p.commands()).includes('private@example.com'), false);
     assert.equal(JSON.stringify(p.commands()).includes('Private case details'), false);
     assert.equal(p.conversions().length, 0);
+  }
+});
+
+const press = (p, label) => p.document.body.children[0].children.find(x => x.tag === 'button' && x.textContent === label).onclick();
+const loaded = (p) => p.document.head.children.some(x => x.tag === 'script');
+
+test('European visitors are asked first and nothing loads before they agree', () => {
+  for (const zone of ['Europe/Berlin', 'Europe/London', 'Atlantic/Reykjavik', 'Asia/Nicosia', undefined]) {
+    const p = page({zone: zone ?? ''});
+    assert.equal(p.document.body.children.length, 1);
+    p.window.fpAnalytics('whatsapp_click');
+    assert.equal(loaded(p), false);
+    assert.equal(events(p, 'whatsapp_click').length, 0);
+    assert.equal(p.window.fpGoogleAdsLead(lead), false);
+    press(p, 'Allow');
+    assert.equal(p.document.body.children.length, 0);
+    assert.equal(loaded(p), true);
+    assert.equal(p.window.fpGoogleAdsLead(lead), true);
+  }
+});
+
+test('a European choice is remembered', () => {
+  const no = page({zone: 'Europe/Paris'});
+  press(no, 'No thanks');
+  const again = page({zone: 'Europe/Paris', stored: no.stored});
+  assert.equal(again.document.body.children.length, 0);
+  assert.equal(loaded(again), false);
+  const yes = page({zone: 'Europe/Paris'});
+  press(yes, 'Allow');
+  const back = page({zone: 'Europe/Paris', stored: yes.stored});
+  assert.equal(back.document.body.children.length, 0);
+  assert.equal(loaded(back), true);
+});
+
+test('visitors outside Europe see no banner', () => {
+  for (const zone of ['Asia/Jerusalem', 'America/New_York', 'Asia/Tokyo']) {
+    const p = page({zone});
+    assert.equal(p.document.body.children.length, 0);
+    assert.equal(loaded(p), true);
   }
 });

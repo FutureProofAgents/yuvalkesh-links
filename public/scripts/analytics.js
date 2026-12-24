@@ -1,4 +1,4 @@
-/* Public-page measurement is on by default; visitors can turn it off on /terms/#measurement. Never send form values to Google. */
+/* Public-page measurement is on by default, except in Europe, where visitors are asked first. Everyone can turn it off on /terms/#measurement. Never send form values to Google. */
 (() => {
   if (location.hostname !== 'futureproofagents.com' || window.fpAnalytics) return;
   if (document.querySelector('meta[name="robots"][content*="noindex"]')) return;
@@ -121,15 +121,46 @@
     try { localStorage.setItem(key, value); localStorage.setItem(adsKey, value); } catch { /* choice still applies to this page */ }
     if (value === 'granted') { enable(); enableAds(); } else { disable(); }
   }
-  // A visitor who said no, on the old banner or on the privacy page, stays opted out.
-  if (saved(key) !== 'denied') {
+  // Europe is recognised by the device's time zone. When it cannot be read, ask.
+  const inEurope = (() => {
+    try {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return !zone || /^(Europe\/|Arctic\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe|Faeroe)$|Asia\/(Nicosia|Famagusta)$|(GB|GB-Eire|Eire|Portugal|Poland|Iceland|WET|CET|MET|EET)$)/.test(zone);
+    } catch { return true; }
+  })();
+  // A visitor who said no, on the banner or on the privacy page, stays opted out.
+  // In Europe nothing loads until the visitor says yes.
+  const allows = (storageKey) => inEurope ? saved(storageKey) === 'granted' : saved(storageKey) !== 'denied';
+  if (allows(key)) {
     enable();
-    if (saved(adsKey) !== 'denied') enableAds();
+    if (allows(adsKey)) enableAds();
   }
   const toggle = document.querySelector('[data-measurement-toggle]');
-  if (toggle) {
-    const label = () => { toggle.textContent = enabled ? toggle.dataset.on : toggle.dataset.off; };
-    toggle.onclick = () => { choose(enabled ? 'denied' : 'granted'); label(); };
-    label();
+  const label = () => { if (toggle) toggle.textContent = enabled ? toggle.dataset.on : toggle.dataset.off; };
+  let banner;
+  if (toggle) toggle.onclick = () => { choose(enabled ? 'denied' : 'granted'); label(); banner?.remove(); };
+  label();
+  if (inEurope && (saved(key) === null || (hasAds && saved(key) === 'granted' && saved(adsKey) === null))) {
+    banner = document.createElement('div');
+    banner.setAttribute('role', 'region');
+    banner.className = 'fp-consent';
+    banner.dir = he ? 'rtl' : 'ltr';
+    banner.setAttribute('aria-label', ja ? 'アクセス解析の設定' : he ? 'העדפות מדידה' : 'Measurement preferences');
+    const text = document.createElement('p');
+    text.textContent = ja ? 'サイト改善のため、Googleの計測Cookieの使用を許可しますか。フォームの回答内容は送信しません。'
+      : he ? 'לאפשר עוגיות מדידה של Google כדי לעזור לנו לשפר את האתר? התשובות שלכם בטפסים לא נשלחות לגוגל.'
+      : 'Allow Google measurement cookies to help us improve this website? We never share your form answers.';
+    banner.append(text);
+    for (const [value, words] of [['granted', ja ? '許可する' : he ? 'לאפשר' : 'Allow'], ['denied', ja ? '許可しない' : he ? 'לא תודה' : 'No thanks']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = words;
+      button.onclick = () => { choose(value); label(); banner.remove(); };
+      banner.append(button);
+    }
+    const style = document.createElement('style');
+    style.textContent = '.fp-consent{box-sizing:border-box;width:auto;position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:440px;padding:18px;background:#16181c;color:#e7e9ea;border:1px solid #536471;border-radius:16px;z-index:10000;font:15px/1.5 Heebo,Inter,system-ui;box-shadow:0 6px 32px #0008}.fp-consent p{margin:0 0 12px}.fp-consent button{font:inherit;font-weight:700;min-height:44px;cursor:pointer;border:1px solid #536471;border-radius:8px;padding:8px 18px;margin-inline-end:10px;background:#16181c;color:#fff}.fp-consent button:hover{border-color:#e7e9ea}.fp-consent button:focus-visible{outline:3px solid #61baff;outline-offset:3px}';
+    document.head.append(style);
+    document.body.append(banner);
   }
 })();

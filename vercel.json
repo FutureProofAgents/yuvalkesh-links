@@ -11,7 +11,7 @@
           "value": "eli-vered.vercel.app"
         }
       ],
-      "destination": "/eli-vered-hazan/",
+      "destination": "https://futureproofagents.com/he/",
       "permanent": false
     },
     {
@@ -292,6 +292,16 @@
     {
       "source": "/speakers/",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/eli-vered-hazan",
+      "destination": "/he/",
+      "permanent": true
+    },
+    {
+      "source": "/eli-vered-hazan/",
+      "destination": "/he/",
       "permanent": true
     }
   ],
