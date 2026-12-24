@@ -2,20 +2,65 @@
 interface Props { lang: 'he' | 'en' }
 const he = Astro.props.lang === 'he';
 // Channel 10's own upload, limited to Yuval's segment (43:06 to 49:56).
-const src = `https://www.youtube-nocookie.com/embed/xzQQ1LVn2vU?start=2586&end=2996&rel=0&hl=${he ? 'he' : 'en'}`;
+const src = `https://www.youtube-nocookie.com/embed/xzQQ1LVn2vU?start=2586&end=2996&rel=0&hl=${he ? 'he' : 'en&cc_load_policy=1&enablejsapi=1'}`;
+const points = [
+  ['Why the Pope is talking about AI', 'Popes write to the world about the issue of their time. It was the industrial revolution, then climate. Now it is artificial intelligence.'],
+  ['The people building it are unsure too', 'Even at Anthropic, they admit they do not fully know what happens inside the black box they are developing.'],
+  ['What companies tell him', 'Everyone already uses AI, from high-tech firms to large enterprises. Privately they ask what it is really doing, and where that leaves them.'],
+  ['Which jobs change first', 'Work built on text and thinking: developers and content creators. Drivers and physical work follow as robotics matures.'],
+  ['Who sets the limits', 'He is not sure governments will. They work with the AI companies too, and money has a strong voice.'],
+  ['What it means for a business', 'The field moves every week. No one can see six months ahead, so companies focus on staying relevant today.'],
+];
 ---
 <section class="tv" dir={he ? 'rtl' : 'ltr'} aria-labelledby="tv-title">
   <div class="section-title">{he ? 'בטלוויזיה' : 'ON TV'}</div>
   <h2 id="tv-title">{he ? 'האפיפיור, Anthropic והפחד מבינה מלאכותית' : 'The Pope, Anthropic and the fear of AI'}</h2>
   <p>{he
     ? 'יובל מתארח אצל דני רופ בתוכנית ״הדבר הבא״ בערוץ 10, 1 ביוני 2026.'
-    : 'Yuval on “The Next Big Thing” with Danny Roup, Channel 10 Israel, 1 June 2026. In Hebrew.'}</p>
-  <div class="tv-frame"><iframe src={src} title={he ? 'יובל קשטכר בראיון אצל דני רופ, ערוץ 10' : 'Yuval Keshtcher interviewed by Danny Roup on Channel 10 Israel'} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    : 'Yuval on “The Next Big Thing” with Danny Roup, Channel 10 Israel, 1 June 2026. In Hebrew, with automatic English subtitles.'}</p>
+  <div class="tv-frame"><iframe data-tv={he ? undefined : 'en'} src={src} title={he ? 'יובל קשטכר בראיון אצל דני רופ, ערוץ 10' : 'Yuval Keshtcher interviewed by Danny Roup on Channel 10 Israel'} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  {!he && <div class="tv-points"><h3>What Yuval says, in English</h3><dl>{points.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>}
 </section>
+{!he && <script is:inline>
+  // YouTube translates the Hebrew captions; ask for English once its caption module is ready.
+  (function () {
+    var frame = document.querySelector('iframe[data-tv="en"]');
+    if (!frame || !('IntersectionObserver' in window)) return;
+    function start() {
+      var asked = 0;
+      function english(player) {
+        if (asked > 2) return;
+        asked++;
+        try {
+          player.loadModule('captions');
+          player.setOption('captions', 'track', { languageCode: 'iw', kind: 'asr', translationLanguage: { languageCode: 'en', languageName: 'English' } });
+        } catch (e) { /* The video still plays, and the English summary is below it. */ }
+      }
+      function attach() {
+        var player = new window.YT.Player(frame, { events: { onStateChange: function (event) {
+          // The caption module loads just after playback starts, so ask twice.
+          if (event.data === 1 && !asked) [800, 3000].forEach(function (ms) { setTimeout(function () { english(event.target); }, ms); });
+        } } });
+        window.fpTvPlayer = player;
+      }
+      if (window.YT && window.YT.Player) return attach();
+      window.onYouTubeIframeAPIReady = attach;
+      var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true; document.head.append(s);
+    }
+    var io = new IntersectionObserver(function (entries) { if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px' });
+    io.observe(frame);
+  })();
+</script>}
 <style>
   .tv { text-align:center; }
   .tv h2 { font-size:28px; font-weight:900; color:#fff; margin:0 0 10px; line-height:1.25; }
   .tv p { max-width:560px; margin:0 auto 22px; font-size:17px; line-height:1.7; color:#cfd2d4; }
   .tv-frame { aspect-ratio:16/9; border:1px solid #292e34; border-radius:16px; overflow:hidden; background:#0b0e11; }
   .tv-frame iframe { display:block; width:100%; height:100%; border:0; }
+  .tv-points { text-align:start; margin-top:26px; }
+  .tv-points h3 { font-size:18px; font-weight:800; color:#fff; margin:0 0 14px; }
+  .tv-points dl { display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; margin:0; }
+  .tv-points dt { font-size:15px; font-weight:700; color:#e7e9ea; margin-bottom:4px; }
+  .tv-points dd { margin:0; font-size:15px; line-height:1.6; color:#b4bac0; }
+  @media (max-width:600px) { .tv-points dl { grid-template-columns:1fr; } }
 </style>
