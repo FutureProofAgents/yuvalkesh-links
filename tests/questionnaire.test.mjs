@@ -2,6 +2,7 @@ import test from 'node:test';
 import {generateKeyPairSync} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {load,save,publicView,direct} from '../lib/questionnaire.js';
+import {submitEmail,sendSubmitAlert} from '../lib/questionnaire-alert.js';
 import {handleMessage,TOOLS} from '../api/questionnaire-mcp.js';
 const token='t'.repeat(40);
 function fake({sheetFails=false,count=12}={}){
@@ -9,7 +10,8 @@ function fake({sheetFails=false,count=12}={}){
  const tool=async(slug,args)=>{calls.push([slug,args]);
   if(slug==='list')return {records:args.table==='Client Questionnaires'?[{id:'recF',fields:{Token:token,Title:'T',Client:'Secret client','Sheet Tab':"o'tab"}}]:rows};
   if(slug==='sheet'&&sheetFails)throw Error('offline');return {};};
- return {tool,calls,of:s=>calls.filter(c=>c[0]===s).map(c=>c[1])};
+ const alerts=[],alert=async(form,o)=>{alerts.push({form,...o});};
+ return {tool,calls,alert,alerts,of:s=>calls.filter(c=>c[0]===s).map(c=>c[1])};
 }
 const quiet=async fn=>{const e=console.error;console.error=()=>{};try{return await fn();}finally{console.error=e;}};
 test('malformed tokens never reach Airtable',async()=>{
@@ -59,4 +61,20 @@ test('the sheet is written RAW, so answers never run as formulas',async()=>{
  const urls=[],fetcher=async u=>{urls.push(String(u));return {ok:true,json:async()=>({access_token:'t'})};};
  await direct('sheet',{range:"'a'!A1:F2",values:[]},{fetcher,env:{GOOGLE_SERVICE_ACCOUNT_EMAIL:'a@b',GOOGLE_PRIVATE_KEY:privateKey.replace(/\n/g,'\\n')}});
  assert.match(urls[1],/valueInputOption=RAW$/);
+});
+test('only a submission alerts, with the final answers, and a repeat is marked',async()=>{
+ const f=fake({count:3});await save(token,{answers:{q1:'a'}},f);assert.equal(f.alerts.length,0);
+ await save(token,{submit:true,name:'Dana',answers:{q3:'c'}},f);
+ assert.equal(f.alerts.length,1);assert.equal(f.alerts[0].again,false);
+ const mail=submitEmail(f.alerts[0].form);assert.match(mail.subject,/Secret client/);assert.match(mail.subject,/2\/3/);assert.match(mail.html,/Dana/);
+ assert.match(submitEmail(f.alerts[0].form,{again:true}).subject,/נשלח שוב/);
+});
+test('a failed alert never fails the submission',async()=>{
+ const r=await quiet(()=>save(token,{submit:true,name:'N'},{...fake(),alert:async()=>{throw Error('offline');}}));assert.equal(r.form.status,'submitted');
+});
+test('alert email escapes client text, holds no token, and retries with one idempotency key',async()=>{
+ const form={recordId:'recF',client:'C',title:'T',submittedBy:'<img src=x>',tab:'t',questions:[{answer:'a'}]},seen=[];
+ const ok=await sendSubmitAlert(form,{at:'1',env:{RESEND_API_KEY:'k'},fetcher:async(u,o)=>{seen.push(o);return {ok:seen.length>1,status:500};}});
+ assert.equal(ok,true);assert.equal(seen.length,2);assert.equal(seen[0].headers['Idempotency-Key'],seen[1].headers['Idempotency-Key']);
+ assert.doesNotMatch(seen[0].body,/<img/);assert.doesNotMatch(JSON.stringify(submitEmail(form)),/questionnaire\/#/);
 });
