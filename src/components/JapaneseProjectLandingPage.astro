@@ -1,4 +1,5 @@
 ---
+import { whatsapp } from '../lib/whatsapp';
 import LocalFonts from './LocalFonts.astro';
 import ProjectInquiryForm from './JapaneseProjectInquiryForm.astro';
 import '../styles/japanese-project.css';
@@ -41,6 +42,7 @@ const structuredData = {
     ] },
   ],
 };
+const waLink = whatsapp('Hi Yuval, I saw your Japanese page about executive search and I would like to talk');
 ---
 <!doctype html>
 <html lang="ja" dir="ltr">
@@ -75,7 +77,7 @@ const structuredData = {
     <a class="project-skip" href="#main">本文へ移動</a>
     <header class="project-header project-wrap">
       <a class="project-brand" href="/" aria-label="FutureProof Agents ホーム"><img src="/favicon.svg" alt="" width="34" height="34" /><span>FutureProof <b>Agents</b></span></a>
-      <nav aria-label="メインナビゲーション"><a href="/pages/">ソリューション一覧（英語）</a><a class="project-nav-process" href="#process">導入の流れ</a><a class="project-button project-button-small" href="#start" data-lead-cta="nav">ご相談はこちら <span aria-hidden="true">↗</span></a></nav>
+      <nav aria-label="メインナビゲーション"><a href="/pages/">ソリューション一覧（英語）</a><a class="project-nav-process" href="#process">導入の流れ</a><a class="project-button project-button-small" href={waLink} target="_blank" rel="noopener noreferrer" data-lead-cta="nav">ご相談はこちら <span aria-hidden="true">↗</span></a></nav>
     </header>
     <main id="main">
       <div class="project-wrap">
@@ -86,7 +88,7 @@ const structuredData = {
             <h1 id="project-title">{page.title}</h1>
             <p class="project-lead">{page.lead}</p>
             <p class="project-service-line">{page.serviceLine}</p>
-            <div class="project-hero-actions"><a class="project-button" href="#start" data-lead-cta="hero">{page.cta.label}<span aria-hidden="true">↗</span></a><a class="project-text-link" href="#who">対象となるチーム <span aria-hidden="true">↓</span></a></div>
+            <div class="project-hero-actions"><a class="project-button" href={waLink} target="_blank" rel="noopener noreferrer" data-lead-cta="hero">{page.cta.label}<span aria-hidden="true">↗</span></a><a class="project-text-link" href="#who">対象となるチーム <span aria-hidden="true">↓</span></a></div>
             <p class="project-caption">まずは業務の流れを確認します。具体的な範囲と費用は、その後にご提案します。</p>
           </div>
           <figure class="project-photo">
@@ -143,7 +145,7 @@ const structuredData = {
       </section>
 
       <section class="project-pilot project-wrap" aria-labelledby="pilot-title">
-        <div class="project-pilot-intro"><p class="project-kicker">小さく始める導入</p><h2 id="pilot-title">{page.pilot.title}</h2><p>{page.pilot.body}</p><a class="project-button project-button-light" href="#start" data-lead-cta="pilot">{page.cta.label}<span aria-hidden="true">↗</span></a></div>
+        <div class="project-pilot-intro"><p class="project-kicker">小さく始める導入</p><h2 id="pilot-title">{page.pilot.title}</h2><p>{page.pilot.body}</p><a class="project-button project-button-light" href={waLink} target="_blank" rel="noopener noreferrer" data-lead-cta="pilot">{page.cta.label}<span aria-hidden="true">↗</span></a></div>
         <div class="project-pilot-proof"><h3>{page.businessValue.timing.title}</h3><p>{page.businessValue.timing.body}</p><details class="project-scope-details"><summary>対象を広げる前に確認すること <span aria-hidden="true">+</span></summary><ul>{page.pilot.measures.map((item) => <li>{item}</li>)}</ul></details></div>
       </section>
 

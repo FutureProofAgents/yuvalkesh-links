@@ -1,4 +1,5 @@
 ---
+import { whatsapp } from '../lib/whatsapp';
 import LocalFonts from './LocalFonts.astro';
 import ProjectInquiryForm from './ProjectInquiryForm.astro';
 import '../styles/project-pages.css';
@@ -40,6 +41,7 @@ const structuredData = {
     ] },
   ],
 };
+const waLink = whatsapp(`Hi Yuval, I am on your page "${page.title}" and I would like to talk`);
 ---
 <!doctype html>
 <html lang="en" dir="ltr">
@@ -74,7 +76,7 @@ const structuredData = {
     <a class="project-skip" href="#main">Skip to content</a>
     <header class="project-header project-wrap">
       <a class="project-brand" href="/" aria-label="FutureProof Agents home"><img src="/favicon.svg" alt="" width="34" height="34" /><span>FutureProof <b>Agents</b></span></a>
-      <nav aria-label="Main navigation"><a href="/pages/">All solutions</a><a class="project-nav-process" href="#process">The process</a><a class="project-button project-button-small" href="#start" data-lead-cta="nav">Let’s talk <span aria-hidden="true">↗</span></a></nav>
+      <nav aria-label="Main navigation"><a href="/pages/">All solutions</a><a class="project-nav-process" href="#process">The process</a><a class="project-button project-button-small" href={waLink} target="_blank" rel="noopener noreferrer" data-lead-cta="nav">Let’s talk <span aria-hidden="true">↗</span></a></nav>
     </header>
     <main id="main">
       <div class="project-wrap">
@@ -85,7 +87,7 @@ const structuredData = {
             <h1 id="project-title">{page.title}</h1>
             <p class="project-lead">{page.lead}</p>
             <p class="project-service-line">{page.serviceLine}</p>
-            <div class="project-hero-actions"><a class="project-button" href="#start" data-lead-cta="hero">{page.cta.label}<span aria-hidden="true">↗</span></a><a class="project-text-link" href="#who">Is this for your firm? <span aria-hidden="true">↓</span></a></div>
+            <div class="project-hero-actions"><a class="project-button" href={waLink} target="_blank" rel="noopener noreferrer" data-lead-cta="hero">{page.cta.label}<span aria-hidden="true">↗</span></a><a class="project-text-link" href="#who">Is this for your firm? <span aria-hidden="true">↓</span></a></div>
             <p class="project-caption">A conversation with Yuval about where work gets stuck and what to fix first.</p>
             {page.slug === 'executive-search-intelligence' && <a class="project-text-link" href="/ja/pages/executive-search-intelligence/" lang="ja" hreflang="ja" data-language="ja">日本向け・日本語のページ <span aria-hidden="true">↗</span></a>}
           </div>
@@ -143,7 +145,7 @@ const structuredData = {
       </section>
 
       <section class="project-pilot project-wrap" aria-labelledby="pilot-title">
-        <div class="project-pilot-intro"><p class="project-kicker">A FOCUSED FIRST STEP</p><h2 id="pilot-title">{page.pilot.title}</h2><p>{page.pilot.body}</p><a class="project-button project-button-light" href="#start" data-lead-cta="pilot">{page.cta.label}<span aria-hidden="true">↗</span></a></div>
+        <div class="project-pilot-intro"><p class="project-kicker">A FOCUSED FIRST STEP</p><h2 id="pilot-title">{page.pilot.title}</h2><p>{page.pilot.body}</p><a class="project-button project-button-light" href={waLink} target="_blank" rel="noopener noreferrer" data-lead-cta="pilot">{page.cta.label}<span aria-hidden="true">↗</span></a></div>
         <div class="project-pilot-proof"><h3>{page.businessValue.timing.title}</h3><p>{page.businessValue.timing.body}</p><details class="project-scope-details"><summary>What we test before expanding <span aria-hidden="true">+</span></summary><ul>{page.pilot.measures.map((item) => <li>{item}</li>)}</ul></details></div>
       </section>
 

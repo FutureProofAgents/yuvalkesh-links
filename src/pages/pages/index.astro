@@ -1,4 +1,5 @@
 ---
+import { whatsapp } from '../../lib/whatsapp';
 import LocalFonts from '../../components/LocalFonts.astro';
 import pages from '../../data/project-pages.json';
 import integrations from '../../data/project-integrations.json';
@@ -8,7 +9,7 @@ const site = 'https://futureproofagents.com';
 const canonical = `${site}/pages/`;
 const title = 'Agentic Solutions by Industry | FutureProof Agents';
 const description = 'Explore agentic solutions for nine sectors, including construction, accounting, law, executive search, care coordination, distribution, maintenance and fund investor relations.';
-const booking = 'https://calendar.app.google/uWpM7vrcaS4JAZTQ6';
+const booking = whatsapp('Hi Yuval, I was looking at your AI solutions and I would like to talk about a bottleneck in my business');
 const sectors = [
   { id: 'construction', name: 'Construction & renovation', audience: 'NYC renovation and design-build firms serving high-end homeowners.' },
   { id: 'accounting', name: 'Accounting & payroll', audience: 'U.S. CPA, bookkeeping and payroll firms with recurring client work.' },
@@ -37,7 +38,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
   <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
 </head><body class="project-site project-hub">
   <a class="project-skip" href="#main">Skip to content</a>
-  <header class="project-header project-wrap"><a class="project-brand" href="/" aria-label="FutureProof Agents home"><img src="/favicon.svg" alt="" width="34" height="34" /><span>FutureProof <b>Agents</b></span></a><nav aria-label="Main navigation"><a href="/">About FutureProof</a><a class="project-button project-button-small" href={booking}>Let’s talk <span aria-hidden="true">↗</span></a></nav></header>
+  <header class="project-header project-wrap"><a class="project-brand" href="/" aria-label="FutureProof Agents home"><img src="/favicon.svg" alt="" width="34" height="34" /><span>FutureProof <b>Agents</b></span></a><nav aria-label="Main navigation"><a href="/">About FutureProof</a><a class="project-button project-button-small" href={booking} target="_blank" rel="noopener noreferrer">Let’s talk <span aria-hidden="true">↗</span></a></nav></header>
   <main id="main">
     <section class="solution-hub-hero project-wrap" aria-labelledby="hub-title">
       <p class="project-kicker"><span class="project-dot" aria-hidden="true"></span>BUILT AROUND THE WAY YOUR BUSINESS WORKS</p>
@@ -74,7 +75,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
       <p class="solution-catalog-note">Tools shown are examples. We confirm available access and integration scope for your setup.</p>
     </div>
     <section class="project-hub-principles project-wrap" aria-label="How we implement"><div><span class="project-mono">01 / YOUR BOTTLENECK</span><h2>Start with the work that gets stuck.</h2><p>We map one recurring problem and agree on a first implementation that matters to your business.</p></div><div><span class="project-mono">02 / YOUR EXISTING TOOLS</span><h2>We handle the connections.</h2><p>Your CRM, files and communication tools stay at the center. We confirm access and build the connections the work needs.</p></div><div><span class="project-mono">03 / IMPLEMENTED FOR YOU</span><h2>We build, test and train.</h2><p>We test the agents with real examples and prepare your team to use them in everyday work.</p></div></section>
-    <section class="project-final-cta project-wrap" aria-labelledby="hub-cta-title"><p class="project-kicker">LET’S LOOK AT YOUR BOTTLENECK</p><h2 id="hub-cta-title">Which task keeps<br />holding your team back?</h2><p>Talk it through with Yuval. We’ll map the problem, the tools involved and a practical first step toward getting the work moving.</p><a class="project-button" href={booking}>Map your first implementation <span aria-hidden="true">↗</span></a></section>
+    <section class="project-final-cta project-wrap" aria-labelledby="hub-cta-title"><p class="project-kicker">LET’S LOOK AT YOUR BOTTLENECK</p><h2 id="hub-cta-title">Which task keeps<br />holding your team back?</h2><p>Talk it through with Yuval. We’ll map the problem, the tools involved and a practical first step toward getting the work moving.</p><a class="project-button" href={booking} target="_blank" rel="noopener noreferrer">Map your first implementation <span aria-hidden="true">↗</span></a></section>
   </main>
   <footer class="project-footer project-wrap"><a class="project-brand" href="/"><img src="/favicon.svg" alt="" width="25" height="25" /><span>FutureProof <b>Agents</b></span></a><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/blog/">Articles</a><a href="/ai-for-accounting-firms/">AI for accounting firms</a></nav><p>© {new Date().getFullYear()} FutureProof Agents</p></footer>
   <script src="../../scripts/solution-filters.ts"></script>

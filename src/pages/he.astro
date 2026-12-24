@@ -1,4 +1,6 @@
 ---
+import ClientLogos from '../components/ClientLogos.astro';
+import ChallengeInvite from '../components/ChallengeInvite.astro';
 import LocalFonts from '../components/LocalFonts.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -304,34 +306,6 @@ const jsonLd = {
       margin-bottom: 24px;
     }
 
-    /* --- logos --- */
-    .logo-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 22px 40px;
-    }
-    .logo-strip img {
-      height: 30px;
-      width: auto;
-      filter: grayscale(1) brightness(0) invert(1) opacity(0.6);
-      transition: filter 0.25s ease;
-    }
-    .logo-strip img.tall { height: 38px; }
-    .logo-strip img:hover { filter: grayscale(1) brightness(0) invert(1) opacity(1); }
-    .logo-word {
-      font-weight: 800;
-      font-size: 19px;
-      color: #8a9099;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-      transition: color 0.25s ease;
-    }
-    .logo-word.mono { letter-spacing: 2px; font-size: 16px; }
-    .logo-word:hover { color: #e7e9ea; }
-    .logo-mark { display: inline-flex; align-items: center; gap: 8px; }
-
     /* --- four hats method --- */
     .method-head { text-align: center; margin-bottom: 26px; }
     .method-head h2 { font-size: 23px; font-weight: 800; color: #fff; line-height: 1.25; }
@@ -563,7 +537,6 @@ const jsonLd = {
       .case-name { font-size: 19px; }
     }
     @media (max-width: 380px) {
-      .logo-strip { gap: 18px 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .fade, body::before { animation: none; opacity: 1; transform: none; }
@@ -596,15 +569,7 @@ const jsonLd = {
     <hr class="divider fade" style="animation-delay:0.4s" />
     <section class="fade" style="animation-delay:0.42s">
       <div class="section-title">חברות שעבדנו ועובדים איתן</div>
-      <div class="logo-strip">
-        <img src="/logos/ginger.svg" alt="Ginger" class="tall" />
-        <img src="/logos/jvp.png" alt="JVP" />
-        <img src="/logos/shenkar.svg" alt="שנקר" class="tall" />
-        <span class="logo-word">דיזנהאוז</span>
-        <span class="logo-mark"><img src="/logos/diviners.png" alt="Diviners" style="height:28px" /><span class="logo-word">Diviners</span></span>
-        <span class="logo-word mono">IPRACTICOM</span>
-        <span class="logo-word">Spark Founder Lab</span>
-      </div>
+      <ClientLogos lang="he" />
     </section>
 
     <!-- 3. METHOD: FOUR HATS -->
@@ -739,6 +704,10 @@ const jsonLd = {
         לצפייה בהרצאות ביוטיוב
       </a>
     </section>
+
+    <!-- CHALLENGE -->
+    <hr class="divider fade" style="animation-delay:0.57s" />
+    <ChallengeInvite lang="he" />
 
     <!-- 8. CLOSING -->
     <hr class="divider fade" style="animation-delay:0.57s" />

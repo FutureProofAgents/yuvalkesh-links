@@ -1,0 +1,20 @@
+---
+interface Props { lang: 'he' | 'en' }
+const he = Astro.props.lang === 'he';
+---
+<section class="challenge" dir={he ? 'rtl' : 'ltr'} aria-labelledby="challenge-title">
+  <div class="section-title">{he ? 'האתגר שלנו' : 'OUR CHALLENGE'}</div>
+  <h2 id="challenge-title" lang="he">מוציאים לפועל</h2>
+  <p>{he
+    ? '30 יום, תוכן בכל יום. עובדים בחוליה קטנה, מחברים סוכן AI לסטודיו לתוכן ומקבלים פידבק מיובל. המחזור הבא מתחיל ב1 בינואר 2027.'
+    : 'A 30-day challenge, run in Hebrew: publish something every day. You work in a small group, connect your AI agent to a content studio and get feedback from Yuval. The next round starts on 1 January 2027.'}</p>
+  <a class="challenge-link" href="https://motzim.futureproofagents.com/" target="_blank" rel="noopener">{he ? 'לרשימת ההמתנה לאתגר' : 'Join the waiting list (Hebrew)'}</a>
+</section>
+<style>
+  .challenge { text-align:center; }
+  .challenge h2 { font-size:32px; font-weight:900; color:#fff; margin:0 0 12px; line-height:1.2; }
+  .challenge p { max-width:560px; margin:0 auto 22px; font-size:17px; line-height:1.7; color:#cfd2d4; }
+  .challenge-link { display:inline-flex; align-items:center; min-height:48px; padding:10px 24px; border:1px solid #27563b; border-radius:999px; background:#10251a; color:#9aefb7; font-weight:700; text-decoration:none; }
+  .challenge-link:hover { background:#173b25; color:#c0fcd4; }
+  .challenge-link:focus-visible { outline:3px solid #61baff; outline-offset:3px; }
+</style>

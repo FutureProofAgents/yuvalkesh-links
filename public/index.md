@@ -8,7 +8,7 @@ Source: https://futureproofagents.com/
 
 We find where AI actually moves your bottom line, and build it with you until it works — and stays with you. From mapping (אפיון) to full implementation. Humans where judgment matters, agents where speed matters. Every solution is measured by the bottom line, not by tokens.
 
-[Book a meeting](https://calendar.app.google/Y98DRH6TpULmfevM9)
+[Message us on WhatsApp](https://wa.me/972526414555)
 
 ## Four Hats
 
@@ -64,7 +64,7 @@ Beyond client work, we built the community around AI agents in Tel Aviv. theLOOP
 
 Let’s figure out together where AI will actually move the needle for you. A short call, no commitment.
 
-[Book a meeting](https://calendar.app.google/Y98DRH6TpULmfevM9)
+[Message us on WhatsApp](https://wa.me/972526414555)
 
 [Home](https://futureproofagents.com/)
 

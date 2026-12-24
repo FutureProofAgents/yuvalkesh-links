@@ -43,6 +43,6 @@ form.addEventListener('submit',async e=>{
   // responses have no ID; analytics failures must never undo a saved inquiry.
   if(result.id){try{analytics('generate_lead');(window as any).fpGoogleAdsLead?.(result.id);}catch{/* Measurement is optional. */}}
   submissionId=crypto.randomUUID();
- }catch(e){error.textContent=(e as Error).message==='rate_limit'?t('We have received several requests. Please try again later or book a call.','התקבלו מספר פניות. נסו שוב מאוחר יותר או קבעו שיחה.','短時間に複数の送信がありました。時間をおいて再度お試しになるか、日程調整ページをご利用ください。'):t('We could not confirm your submission. Your details are still here. Please try again.','לא הצלחנו לאשר שהפנייה נקלטה. הפרטים נשמרו בטופס. נסו שוב.','送信完了を確認できませんでした。入力内容はフォームに残っています。再度お試しください。');analytics('lead_form_error');error.focus();}
+ }catch(e){error.textContent=(e as Error).message==='rate_limit'?t('We have received several requests. Please try again later or message us on WhatsApp.','התקבלו מספר פניות. נסו שוב מאוחר יותר או כתבו לנו בוואטסאפ.','短時間に複数の送信がありました。時間をおいて再度お試しになるか、WhatsAppでご連絡ください。'):t('We could not confirm your submission. Your details are still here. Please try again.','לא הצלחנו לאשר שהפנייה נקלטה. הפרטים נשמרו בטופס. נסו שוב.','送信完了を確認できませんでした。入力内容はフォームに残っています。再度お試しください。');analytics('lead_form_error');error.focus();}
  finally{busy=false;submit.disabled=false;back.disabled=false;submit.textContent=label;}
 });

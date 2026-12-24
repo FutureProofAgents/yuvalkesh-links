@@ -6,36 +6,36 @@ import {readFileSync} from 'node:fs';
 const source = readFileSync(new URL('../public/scripts/analytics.js', import.meta.url), 'utf8');
 const destination = 'AW-17412494065/6TS5CJul05UdEPGl9u5A';
 const lead = '853c557b-0967-418c-9d0e-29b7954b8201';
-function page({ads = true, stored = {}, blockedStorage = false, hostname = 'futureproofagents.com', noindex = false, project = ''} = {}) {
+function page({ads = true, stored = {}, blockedStorage = false, hostname = 'futureproofagents.com', noindex = false, project = '', search = '?gclid=click-123&email=secret@example.com'} = {}) {
   const makeElement = (tag) => ({tag, children: [], dataset: {}, setAttribute() {}, append(...children) {this.children.push(...children);}});
   const listeners = {};
+  const toggle = {dataset: {on: 'on', off: 'off'}};
   const document = {head: makeElement('head'), body: makeElement('body'), documentElement: {lang: 'en'},
     currentScript: {dataset: ads ? {googleAdsConversion: destination} : {}}, cookie: '',
     referrer: 'https://example.com/private?email=secret@example.com',
-    querySelector: () => noindex ? {} : null, createElement: makeElement, addEventListener(name, callback) {listeners[name] = callback;}};
+    querySelector: (selector) => selector.startsWith('meta') ? (noindex ? {} : null) : toggle, createElement: makeElement, addEventListener(name, callback) {listeners[name] = callback;}};
   document.body.dataset.project = project;
   const localStorage = {getItem(k) {if (blockedStorage) throw Error('blocked'); return stored[k] ?? null;}, setItem(k, v) {if (blockedStorage) throw Error('blocked'); stored[k] = v;}};
   const window = {};
-  vm.runInNewContext(source, {window, document, localStorage, location: {hostname, origin: `https://${hostname}`, pathname: '/ai-for-accounting-firms/', search: '?gclid=click-123&email=secret@example.com'}, URL, URLSearchParams});
+  vm.runInNewContext(source, {window, document, localStorage, location: {hostname, origin: `https://${hostname}`, pathname: '/ai-for-accounting-firms/', search}, URL, URLSearchParams});
   const commands = () => (window.dataLayer || []).map(x => Array.from(x));
   const conversions = () => commands().filter(x => x[0] === 'event' && x[1] === 'conversion');
-  const choose = (label) => document.body.children[0].children.find(x => x.tag === 'button' && x.textContent === label).onclick();
-  return {window, document, stored, commands, conversions, choose, listeners};
+  return {window, document, stored, commands, conversions, toggle, listeners};
 }
 
-test('Ads requires fresh measurement consent; legacy analytics consent is not ad consent', () => {
-  const p = page({stored: {'fp-analytics-consent-v1': 'granted'}});
-  assert.equal(p.document.body.children[0].hidden, false);
-  assert.equal(p.window.fpGoogleAdsLead(lead), false);
-  assert.equal(p.commands().some(x => x[0] === 'config' && x[1].startsWith('AW-')), false);
+const events = (p, name) => p.commands().filter(x => x[0] === 'event' && x[1] === name).map(x => x[2]);
+const click = (p, anchor) => p.listeners.click({target: {closest: () => ({dataset: {}, hasAttribute: () => false, ...anchor})}});
+
+test('measurement starts on the first visit without a banner', () => {
+  const p = page();
+  assert.equal(p.document.body.children.length, 0);
+  assert.equal(p.document.head.children.filter(x => x.tag === 'script').length, 1);
+  assert.equal(p.commands().some(x => x[0] === 'config' && x[1] === 'G-MSW885P1MB'), true);
   assert.equal(p.conversions().length, 0);
 });
 
-test('a consenting saved lead emits one conversion, with no contact data or invented value', () => {
+test('a saved lead emits one conversion, with no contact data or invented value', () => {
   const p = page();
-  assert.equal(p.document.head.children.some(x => x.tag === 'script'), false);
-  p.choose('Allow');
-  assert.equal(p.conversions().length, 0);
   assert.equal(p.window.fpGoogleAdsLead(''), false);
   assert.equal(p.window.fpGoogleAdsLead('someone@example.com'), false);
   assert.equal(p.window.fpGoogleAdsLead(lead), true);
@@ -49,72 +49,82 @@ test('a consenting saved lead emits one conversion, with no contact data or inve
   assert.equal(event.page_referrer, 'https://example.com');
   assert.equal(JSON.stringify(p.commands()).includes('secret@example.com'), false);
   p.window.fpAnalytics('generate_lead');
-  assert.equal(p.commands().find(x => x[1] === 'generate_lead')[2].send_to, 'G-MSW885P1MB');
+  assert.equal(events(p, 'generate_lead')[0].send_to, 'G-MSW885P1MB');
 });
 
-test('decline and revocation stop conversion events, including after reload', () => {
+test('turning measurement off stops events, including after reload, and can be reversed', () => {
   const p = page();
-  p.choose('No thanks');
-  assert.equal(p.window.fpGoogleAdsLead(lead), false);
-  p.choose('Allow');
-  p.choose('No thanks');
+  assert.equal(p.toggle.textContent, 'on');
+  p.toggle.onclick();
+  assert.equal(p.toggle.textContent, 'off');
+  assert.equal(p.window['ga-disable-G-MSW885P1MB'], true);
+  p.window.fpAnalytics('generate_lead');
+  assert.equal(events(p, 'generate_lead').length, 0);
   assert.equal(p.window.fpGoogleAdsLead(lead), false);
   const reloaded = page({stored: p.stored});
-  assert.equal(reloaded.window.fpGoogleAdsLead(lead), false);
   assert.equal(reloaded.document.head.children.some(x => x.tag === 'script'), false);
+  assert.equal(reloaded.window.fpGoogleAdsLead(lead), false);
+  reloaded.toggle.onclick();
+  assert.equal(reloaded.window.fpGoogleAdsLead(lead), true);
 });
 
-test('saved opt-in restores measurement without producing a conversion on page load', () => {
-  const p = page({stored: {'fp-analytics-consent-v1': 'granted', 'fp-ads-measurement-consent-v1': 'granted'}});
-  assert.equal(p.document.body.children[0].hidden, true);
-  assert.equal(p.conversions().length, 0);
-  assert.equal(p.window.fpGoogleAdsLead(lead), true);
+test('someone who declined on the old banner stays opted out', () => {
+  const p = page({stored: {'fp-analytics-consent-v1': 'denied'}});
+  assert.equal(p.document.head.children.some(x => x.tag === 'script'), false);
+  p.window.fpAnalytics('whatsapp_click');
+  assert.equal(events(p, 'whatsapp_click').length, 0);
+  const adsOnly = page({stored: {'fp-analytics-consent-v1': 'granted', 'fp-ads-measurement-consent-v1': 'denied'}});
+  assert.equal(adsOnly.window.fpGoogleAdsLead(lead), false);
 });
 
 test('other pages and non-production/private pages cannot emit this Ads conversion', () => {
   const p = page({ads: false});
-  p.choose('Allow');
   assert.equal(p.window.fpGoogleAdsLead(lead), false);
   assert.equal(p.commands().some(x => x[0] === 'config' && x[1].startsWith('AW-')), false);
   assert.equal(page({hostname: 'localhost'}).window.fpAnalytics, undefined);
   assert.equal(page({noindex: true}).window.fpAnalytics, undefined);
 });
 
-test('measurement choice still works when browser storage is blocked', () => {
+test('measurement and the off switch work when browser storage is blocked', () => {
   const p = page({blockedStorage: true});
-  p.choose('Allow');
   assert.equal(p.window.fpGoogleAdsLead(lead), true);
-  p.choose('No thanks');
+  p.toggle.onclick();
   assert.equal(p.window.fpGoogleAdsLead('953c557b-0967-418c-9d0e-29b7954b8201'), false);
 });
 
-test('project CTA clicks respect consent and include only approved page context', () => {
-  const p = page({ads: false, project: 'construction-document-workflows'});
-  const anchor = {href: 'https://futureproofagents.com/ai-for-accounting-firms/#start', dataset: {leadCta: 'hero'}, hasAttribute: name => name === 'data-lead-cta'};
-  const click = () => p.listeners.click({target: {closest: () => anchor}});
-  click();
-  assert.equal(p.commands().some(x => x[1] === 'lead_cta_click'), false);
-  p.choose('Allow');
-  click();
-  const event = p.commands().find(x => x[1] === 'lead_cta_click')[2];
-  assert.equal(event.project_slug, 'construction-document-workflows');
-  assert.equal(event.icp, 'construction');
-  assert.equal(event.cta_location, 'hero');
-  p.window.fpAnalytics('generate_lead', {email: 'private@example.com', utm_content: 'private-prospect-reference', cta_location: 'unapproved-value'});
-  assert.equal(JSON.stringify(p.commands()).includes('private@example.com'), false);
-  assert.equal(JSON.stringify(p.commands()).includes('private-prospect-reference'), false);
-  assert.equal(JSON.stringify(p.commands()).includes('unapproved-value'), false);
-  p.choose('No thanks');
-  const before = p.commands().filter(x => x[1] === 'lead_cta_click').length;
-  click();
-  assert.equal(p.commands().filter(x => x[1] === 'lead_cta_click').length, before);
+test('campaign source reaches GA4, while other query values do not', () => {
+  const config = (search) => page({ads: false, search}).commands().find(x => x[0] === 'config')[2].page_location;
+  assert.equal(config('?utm_source=chatgpt.com&email=secret@example.com'), 'https://futureproofagents.com/ai-for-accounting-firms/?utm_source=chatgpt.com');
+  assert.equal(config('?utm_source=secret@example.com&utm_content=private-prospect'), 'https://futureproofagents.com/ai-for-accounting-firms/');
 });
 
+test('WhatsApp CTAs are counted with their approved page context only', () => {
+  const p = page({ads: false, project: 'construction-document-workflows'});
+  click(p, {href: 'https://wa.me/972526414555?text=private', dataset: {leadCta: 'hero'}, hasAttribute: name => name === 'data-lead-cta'});
+  for (const name of ['whatsapp_click', 'lead_cta_click']) {
+    const [event] = events(p, name);
+    assert.equal(event.project_slug, 'construction-document-workflows');
+    assert.equal(event.icp, 'construction');
+    assert.equal(event.cta_location, 'hero');
+  }
+  p.window.fpAnalytics('generate_lead', {email: 'private@example.com', utm_content: 'private-prospect-reference', cta_location: 'unapproved-value'});
+  for (const secret of ['text=private', 'private@example.com', 'private-prospect-reference', 'unapproved-value']) assert.equal(JSON.stringify(p.commands()).includes(secret), false);
+});
+
+test('consulting requests and other clicks are logged without query values or addresses', () => {
+  const p = page({ads: false});
+  p.window.fpAnalytics('consulting_request');
+  assert.equal(events(p, 'consulting_request').length, 1);
+  click(p, {href: 'https://futureproofagents.com/blog/?q=secret#top'});
+  click(p, {href: 'mailto:secret@example.com'});
+  click(p, {});
+  assert.equal(events(p, 'site_click').map(x => x.click_target).join(' '), '/blog/#top mailto: button');
+  assert.equal(JSON.stringify(p.commands()).includes('secret'), false);
+});
 
 test('sector pages retain the correct ICP without contact data in analytics', () => {
   for (const [slug, icp] of [['immigration-case-operations', 'immigration_law'], ['personal-injury-care-coordination', 'pi_care_coordination'], ['distributor-order-intake', 'distribution'], ['maintenance-renewals-repair-quotes', 'maintenance_services'], ['fund-investor-relations', 'fund_ir']]) {
     const p = page({ads: false, project: slug});
-    p.choose('Allow');
     p.window.fpAnalytics('lead_form_start', {email: 'private@example.com', challenge: 'Private case details'});
     const event = p.commands().find(x => x[1] === 'lead_form_start')[2];
     assert.equal(event.project_slug, slug);

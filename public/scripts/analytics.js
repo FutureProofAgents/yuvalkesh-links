@@ -1,4 +1,4 @@
-/* Public-page measurement is opt-in. Never send form values to Google. */
+/* Public-page measurement is on by default; visitors can turn it off on /terms/#measurement. Never send form values to Google. */
 (() => {
   if (location.hostname !== 'futureproofagents.com' || window.fpAnalytics) return;
   if (document.querySelector('meta[name="robots"][content*="noindex"]')) return;
@@ -24,6 +24,12 @@
     const value = new URLSearchParams(location.search).get(name);
     if (value && /^[A-Za-z0-9_.-]{1,300}$/.test(value)) adsPage.searchParams.set(name, value);
   }
+  // Keep campaign source tags (ChatGPT adds utm_source=chatgpt.com); drop every other query value.
+  const analyticsPage = new URL(location.origin + location.pathname);
+  for (const name of ['utm_source', 'utm_medium', 'utm_campaign']) {
+    const value = new URLSearchParams(location.search).get(name);
+    if (value && /^[\p{L}\p{N} _.-]{1,100}$/u.test(value)) analyticsPage.searchParams.set(name, value);
+  }
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
@@ -46,7 +52,7 @@
     if (analyticsConfigured) return;
     analyticsConfigured = true;
     gtag('config', id, {
-      page_location: location.origin + location.pathname,
+      page_location: analyticsPage.href,
       page_referrer: pageReferrer,
       allow_google_signals: false,
       allow_ad_personalization_signals: false
@@ -80,13 +86,14 @@
       }
     }
   }
-  const allowed = new Set(['whatsapp_click', 'booking_click', 'newsletter_signup', 'lead_cta_click', 'lead_form_start', 'lead_form_step', 'lead_form_error', 'generate_lead']);
+  const allowed = new Set(['whatsapp_click', 'booking_click', 'newsletter_signup', 'lead_cta_click', 'lead_form_start', 'lead_form_step', 'lead_form_error', 'generate_lead', 'consulting_request', 'site_click']);
   const projectIcps = { 'executive-search-intelligence-japan': 'executive_search', 'distributor-order-intake': 'distribution', 'maintenance-renewals-repair-quotes': 'maintenance_services', 'fund-investor-relations': 'fund_ir', 'construction-document-workflows': 'construction', 'accounting-client-operations': 'accounting', 'real-estate-document-review': 'property_law', 'executive-search-intelligence': 'executive_search', 'immigration-case-operations': 'immigration_law', 'personal-injury-care-coordination': 'pi_care_coordination' };
   window.fpAnalytics = (event, metadata = {}) => {
     if (!enabled || !allowed.has(event)) return;
     const project = document.body.dataset.project;
     const context = Object.hasOwn(projectIcps, project) ? { project_slug: project, icp: projectIcps[project] } : {};
     if (['nav', 'hero', 'pilot'].includes(metadata.cta_location)) context.cta_location = metadata.cta_location;
+    if (event === 'site_click') context.click_target = metadata.click_target;
     gtag('event', event, { send_to: id, page_path: location.pathname, language: ja ? 'ja' : he ? 'he' : 'en', ...context, transport_type: 'beacon' });
   };
   window.fpGoogleAdsLead = (leadId) => {
@@ -99,43 +106,30 @@
     return true;
   };
   document.addEventListener('click', (event) => {
-    const a = event.target.closest?.('a[href]');
-    if (!a) return;
-    let u; try { u = new URL(a.href); } catch { return; }
-    if (u.hostname === 'wa.me') window.fpAnalytics('whatsapp_click');
-    if (['calendar.app.google', 'calendly.com', 'cal.com'].includes(u.hostname)) window.fpAnalytics('booking_click');
-    if (a.hasAttribute('data-lead-cta') && u.origin === location.origin && u.pathname === location.pathname && u.hash === '#start') window.fpAnalytics('lead_cta_click', { cta_location: a.dataset.leadCta });
+    const el = event.target.closest?.('a[href],button');
+    if (!el) return;
+    if (!el.href) { window.fpAnalytics('site_click', { click_target: 'button' }); return; }
+    let u; try { u = new URL(el.href); } catch { return; }
+    const place = { cta_location: el.dataset.leadCta };
+    if (u.hostname === 'wa.me') window.fpAnalytics('whatsapp_click', place);
+    else if (['calendar.app.google', 'calendly.com', 'cal.com'].includes(u.hostname)) window.fpAnalytics('booking_click', place);
+    // Paths and host names only: never query values, link text or mail addresses.
+    else window.fpAnalytics('site_click', { click_target: u.origin === location.origin ? u.pathname + u.hash : u.hostname || u.protocol });
+    if (el.hasAttribute('data-lead-cta')) window.fpAnalytics('lead_cta_click', place);
   });
-  const panel = document.createElement('section');
-  const preferenceLabel = ja ? 'アクセス解析の設定' : he ? 'העדפות מדידה' : hasAds ? 'Measurement preferences' : 'Analytics preferences';
-  panel.setAttribute('aria-label', preferenceLabel);
-  panel.dir = he ? 'rtl' : 'ltr';
-  panel.className = 'fp-consent';
-  const text = document.createElement('p');
-  text.textContent = hasAds
-    ? 'Allow Google Analytics and Google Ads measurement cookies to help us improve this website and measure inquiries from ads? We share ad-click identifiers and a submission ID, never your form answers. No personalized advertising.'
-    : ja ? 'サイト改善のため、Google Analyticsによるアクセス解析を許可しますか。パーソナライズ広告には使用しません。' : he ? 'לאפשר מדידה ב־Google Analytics כדי לעזור לנו לשפר את האתר? ללא פרסום מותאם אישית.' : 'Allow Google Analytics to help us improve this website? No personalized advertising.';
-  panel.append(text);
-  const settings = document.createElement('button');
-  settings.className = 'fp-consent-settings';
-  settings.type = 'button';
-  settings.textContent = preferenceLabel;
-  settings.onclick = () => { panel.hidden = false; settings.hidden = true; };
   function choose(value) {
-    try { localStorage.setItem(key, value); if (hasAds) localStorage.setItem(adsKey, value); } catch { /* choice still applies to this page */ }
+    try { localStorage.setItem(key, value); localStorage.setItem(adsKey, value); } catch { /* choice still applies to this page */ }
     if (value === 'granted') { enable(); enableAds(); } else { disable(); }
-    panel.hidden = true; settings.hidden = false;
   }
-  for (const [value, label] of [['granted', ja ? '許可する' : he ? 'לאפשר' : 'Allow'], ['denied', ja ? '許可しない' : he ? 'לא תודה' : 'No thanks']]) {
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
-    button.onclick = () => choose(value); panel.append(button);
+  // A visitor who said no, on the old banner or on the privacy page, stays opted out.
+  if (saved(key) !== 'denied') {
+    enable();
+    if (saved(adsKey) !== 'denied') enableAds();
   }
-  const style = document.createElement('style');
-  style.textContent = '.fp-consent{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:440px;padding:18px;background:#16181c;color:#e7e9ea;border:1px solid #536471;border-radius:16px;z-index:10000;font:14px/1.5 system-ui;box-shadow:0 6px 32px #0008}.fp-consent p{margin:0 0 12px}.fp-consent button,.fp-consent-settings{font:inherit;cursor:pointer;border:1px solid #536471;border-radius:8px;padding:8px 14px;background:#16181c;color:#fff}.fp-consent button{margin-inline-end:10px}.fp-consent button:focus-visible,.fp-consent-settings:focus-visible{outline:2px solid #1d9bf0;outline-offset:3px}.fp-consent-settings{position:fixed;bottom:8px;inset-inline-start:8px;z-index:9999;font:11px system-ui;opacity:.85}.fp-consent[hidden],.fp-consent-settings[hidden]{display:none}';
-  document.head.append(style); document.body.append(panel, settings);
-  const value = saved(key), adsValue = hasAds ? saved(adsKey) : 'denied';
-  const needsChoice = value === null || (hasAds && adsValue === null);
-  panel.hidden = !needsChoice; settings.hidden = needsChoice;
-  if (value === 'granted') enable();
-  if (value === 'granted' && adsValue === 'granted') enableAds();
+  const toggle = document.querySelector('[data-measurement-toggle]');
+  if (toggle) {
+    const label = () => { toggle.textContent = enabled ? toggle.dataset.on : toggle.dataset.off; };
+    toggle.onclick = () => { choose(enabled ? 'denied' : 'granted'); label(); };
+    label();
+  }
 })();

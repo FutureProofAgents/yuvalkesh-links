@@ -1,0 +1,23 @@
+---
+import clients from '../data/clients.json';
+interface Props { lang: 'he' | 'en' }
+const { lang } = Astro.props;
+---
+<div class="logo-strip">
+  {clients.map((c) => c.logo
+    ? (c.showName
+      ? <span class="logo-mark"><img src={c.logo} alt="" loading="lazy" /><span class="logo-word" dir="auto">{c[lang]}</span></span>
+      : <img src={c.logo} alt={c[lang]} class={c.size} loading="lazy" />)
+    : <span class="logo-word" dir="auto">{c[lang]}</span>)}
+</div>
+<style>
+  .logo-strip { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:24px 40px; }
+  .logo-strip img { height:30px; width:auto; max-width:170px; object-fit:contain; filter:grayscale(1) brightness(0) invert(1) opacity(.6); transition:filter .25s ease; }
+  .logo-strip img.tall { height:38px; }
+  .logo-strip img.small { height:22px; }
+  .logo-strip img:hover { filter:grayscale(1) brightness(0) invert(1) opacity(1); }
+  .logo-word { font-weight:800; font-size:19px; color:#8a9099; letter-spacing:.3px; white-space:nowrap; transition:color .25s ease; }
+  .logo-word:hover { color:#e7e9ea; }
+  .logo-mark { display:inline-flex; align-items:center; gap:8px; }
+  @media (max-width:600px) { .logo-strip { gap:20px 26px; } }
+</style>

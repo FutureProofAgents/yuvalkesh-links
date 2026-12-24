@@ -9,7 +9,7 @@ const site = Astro.site!.href.replace(/\/$/, '');
 const path = he ? '/he/terms/' : '/terms/';
 const altPath = he ? '/terms/' : '/he/terms/';
 const email = 'y@futureproofagents.com';
-const updated = he ? 'עודכן לאחרונה: 23 באוקטובר 2026' : 'Last updated: October 23, 2026';
+const updated = he ? 'עודכן לאחרונה: 24 בדצמבר 2026' : 'Last updated: December 24, 2026';
 
 type Section = { h: string; p: string[] };
 const sections: Section[] = he
@@ -38,10 +38,10 @@ const sections: Section[] = he
         'חלק מהתכנים, הדוגמאות והכלים באתר נוצרו או נערכו בעזרת כלי בינה מלאכותית. אנחנו בודקים אותם, אבל הם עלולים לכלול טעויות. לפני שאתם מסתמכים על מידע מהאתר לצורך החלטה עסקית, בדקו אותו.',
       ]},
       { h: '7. קישורים ושירותי צד שלישי', p: [
-        'האתר מקשר לשירותים חיצוניים כמו וואטסאפ, פייסבוק, X, יוטיוב ויומן לקביעת פגישות. השימוש בהם כפוף לתנאים ולמדיניות הפרטיות של אותם שירותים, ואין לנו שליטה או אחריות עליהם.',
+        'האתר מקשר לשירותים חיצוניים כמו וואטסאפ, פייסבוק, X, יוטיוב ושירותי גוגל. השימוש בהם כפוף לתנאים ולמדיניות הפרטיות של אותם שירותים, ואין לנו שליטה או אחריות עליהם.',
       ]},
       { h: '8. פרטיות', p: [
-        'אנחנו אוספים רק את המידע שאתם מוסרים בטפסים, וכן נתוני שימוש באתר דרך גוגל אנליטיקס כשאתם מאשרים זאת. אנחנו משתמשים במידע כדי לענות לפנייה שלכם, לנהל את הקשר העסקי ולשפר את האתר. אנחנו לא מוכרים מידע אישי.',
+        'אנחנו אוספים רק את המידע שאתם מוסרים בטפסים, וכן נתוני שימוש באתר באמצעות עוגיות מדידה של Google Analytics, ובעמודים מסוימים גם של Google Ads. אנחנו לא שולחים לגוגל את תוכן הטפסים. אפשר לכבות את המדידה בתחתית העמוד הזה. אנחנו משתמשים במידע כדי לענות לפנייה שלכם, לנהל את הקשר העסקי ולשפר את האתר. אנחנו לא מוכרים מידע אישי.',
         'המידע נשמר במערכות ניהול לקוחות, בגיליונות ובתיבות מייל פרטיים שלנו, שחלקם מתארחים אצל ספקי ענן מחוץ לישראל. הצטרפות לניוזלטר נעשית רק בהסכמה, ואפשר להסיר את עצמכם בכל רגע דרך הקישור שבכל מייל.',
         `לפי חוק הגנת הפרטיות, אתם רשאים לבקש לעיין במידע שלכם, לתקן אותו או למחוק אותו. שלחו בקשה ל ${email} ונטפל בה בהקדם.`,
       ]},
@@ -85,10 +85,10 @@ const sections: Section[] = he
         'Some content, examples and tools on the Site were created or edited with AI tools. We review them, but they may contain errors. Please verify information before relying on it for a business decision.',
       ]},
       { h: '7. Third party links and services', p: [
-        'The Site links to outside services such as WhatsApp, Facebook, X, YouTube and a meeting calendar. Their own terms and privacy policies apply, and we do not control and are not responsible for them.',
+        'The Site links to outside services such as WhatsApp, Facebook, X, YouTube and Google services. Their own terms and privacy policies apply, and we do not control and are not responsible for them.',
       ]},
       { h: '8. Privacy', p: [
-        'We collect only the information you submit in our forms, plus Site usage data through Google Analytics where you allow it. We use it to answer your inquiry, manage our business relationship and improve the Site. We do not sell personal data.',
+        'We collect only the information you submit in our forms, plus Site usage data collected with Google Analytics measurement cookies and, on some pages, Google Ads. We never send your form answers to Google. You can turn measurement off at the bottom of this page. We use it to answer your inquiry, manage our business relationship and improve the Site. We do not sell personal data.',
         'Data is kept in our private CRM, spreadsheets and mailboxes, some of which are hosted by cloud providers outside Israel. Newsletter sign up is opt in only, and every email has an unsubscribe link.',
         `Under the Israeli Privacy Protection Law you may ask to access, correct or delete your data. Email ${email} and we will handle it promptly.`,
       ]},
@@ -152,6 +152,10 @@ const desc = he
         {s.p.map((t) => <p>{t}</p>)}
       </section>
     ))}
+    <section id="measurement">
+      <h2>{he ? 'מדידה באתר' : 'Site measurement'}</h2>
+      <button type="button" data-measurement-toggle data-on={he ? 'המדידה פעילה. לחצו לכיבוי' : 'Measurement is on. Turn it off'} data-off={he ? 'המדידה כבויה. לחצו להפעלה' : 'Measurement is off. Turn it on'} style="font:inherit;min-height:44px;padding:8px 18px;border:1px solid #536471;border-radius:8px;background:#16181c;color:#fff;cursor:pointer">{he ? 'כיבוי המדידה' : 'Turn measurement off'}</button>
+    </section>
   </main>
   <SiteFooter lang={lang} />
 </body>
