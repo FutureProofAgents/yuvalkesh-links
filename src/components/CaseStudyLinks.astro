@@ -1,0 +1,29 @@
+---
+import studies from '../data/case-studies.json';
+interface Props { lang: 'he' | 'en' }
+const { lang } = Astro.props;
+const he = lang === 'he';
+---
+<section class="fade studies" style="animation-delay:0.5s" aria-labelledby="studies-title">
+  <h2 id="studies-title" class="section-title">{he ? 'סיפורי לקוח' : 'CASE STUDIES'}</h2>
+  <div>
+    {studies.map((s) => <a href={`${he ? '/he' : ''}/case-studies/${s.slug}/`}>
+      <span class="top"><b>{(he && s.clientHe) || s.client}</b><i class:list={{ live: s.live }}>{s[lang].status}</i></span>
+      <strong>{s[lang].title}</strong>
+      <span class="text">{s[lang].card}</span>
+      <span class="go">{he ? 'לסיפור המלא' : 'Read the case study'}</span>
+    </a>)}
+  </div>
+</section>
+<style>
+  .studies > div { display:flex; flex-direction:column; gap:14px; }
+  .studies a { display:flex; flex-direction:column; gap:8px; padding:22px 24px; border:1px solid #2f3336; border-radius:18px; background:#16181c; text-decoration:none; text-align:start; transition:border-color .2s ease; }
+  .studies a:hover { border-color:#1d9bf0; }
+  .top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+  .studies b { font-size:14px; font-weight:700; color:#a4aeb8; }
+  .studies i { font-style:normal; font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:#2b2413; color:#ffd166; }
+  .studies i.live { background:#10251a; color:#9aefb7; }
+  .studies strong { font-size:20px; font-weight:800; line-height:1.3; color:#fff; }
+  .text { font-size:15px; line-height:1.6; color:#d6d9db; }
+  .go { font-size:15px; font-weight:700; color:#61baff; }
+</style>

@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "first-cpa-ai-agent-team", "client": "FIRST CPA & Finance", "logo": "/logos/first.png", "live": true,
+    "en": {
+      "tag": "Accounting", "status": "Version 1 complete",
+      "title": "An AI agent team for an accounting firm",
+      "card": "One workspace for client information, specialist agents for routine work, and a person approving what matters.",
+      "description": "How FutureProof Agents built an AI agent workspace for FIRST CPA & Finance: specialist agents, human approval and a full activity log.",
+      "challenge": ["An accounting firm’s month is full of work that repeats: collecting information, updating records, preparing payroll, summarising meetings and answering clients.", "At FIRST, that work was spread across nearly ten software systems with no ready-made way to connect them. People were the link between one screen and the next."],
+      "built": [["One view of the client", "Information from the firm’s different systems comes together in one workspace."], ["Specialist agents", "Separate agents handle payroll tasks, meeting summaries and client service, and can pass work to each other."], ["Agents that use the existing software", "Where a system has no integration, the agent works in it through its own browser or desktop, the way an employee would."], ["Approval before action", "Tasks wait in a queue for a person to review."], ["A record of everything", "A live log shows what each agent did, so the work can be checked."]],
+      "outcomeTitle": "Where it stands",
+      "outcome": ["Version 1 is complete. FIRST then chose to extend the project with a personal agent for each of 18 employees."],
+      "fit": "Firms where good people spend their day moving information between systems that do not talk to each other."
+    },
+    "he": {
+      "tag": "ראיית חשבון", "status": "גרסה 1 הושלמה",
+      "title": "צוות סוכני AI למשרד רואי חשבון",
+      "card": "סביבת עבודה אחת לכל המידע על הלקוח, סוכנים מתמחים לעבודה השוטפת, ואדם שמאשר את מה שחשוב.",
+      "description": "איך בנינו ל FIRST חשבונאות ופיננסים סביבת עבודה עם סוכני AI: סוכנים מתמחים, אישור אנושי ותיעוד מלא של כל פעולה.",
+      "challenge": ["החודש של משרד רואי חשבון מלא בעבודה שחוזרת על עצמה: איסוף מידע, עדכון רשומות, הכנת שכר, סיכום פגישות ומענה ללקוחות.", "ב FIRST העבודה הזאת התפזרה על פני כמעט עשר מערכות, בלי דרך מוכנה לחבר ביניהן. האנשים היו החיבור בין מסך למסך."],
+      "built": [["תמונה אחת של הלקוח", "המידע מהמערכות השונות של המשרד מתרכז בסביבת עבודה אחת."], ["סוכנים מתמחים", "סוכנים נפרדים מטפלים במשימות שכר, בסיכומי פגישות ובשירות לקוחות, ויודעים להעביר משימות זה לזה."], ["סוכנים שעובדים בתוכנות הקיימות", "כשלמערכת אין חיבור מוכן, הסוכן עובד בה דרך דפדפן או מחשב משלו, כמו עובד במשרד."], ["אישור לפני פעולה", "משימות ממתינות בתור עד שאדם בודק אותן."], ["תיעוד של הכל", "יומן חי מראה מה כל סוכן עשה, כך שאפשר לבדוק את העבודה."]],
+      "outcomeTitle": "איפה זה עומד",
+      "outcome": ["גרסה 1 הושלמה. אחריה בחרו ב FIRST להרחיב את הפרויקט, עם סוכן אישי לכל אחד מ18 עובדים."],
+      "fit": "משרדים שבהם אנשים טובים מעבירים את היום בהעתקת מידע בין מערכות שלא מדברות זו עם זו."
+    }
+  },
+  {
+    "slug": "atash-law-operating-system", "client": "Atash Law", "logo": "/logos/atash.png", "live": false,
+    "en": {
+      "tag": "Immigration law, New York", "status": "In progress",
+      "title": "One operating system for a New York immigration firm",
+      "card": "Enquiries, cases, documents and billing in one system, with agents doing the preparation and lawyers making the decisions.",
+      "description": "How FutureProof Agents is building Atash OS, one agent-based system for enquiries, cases, documents and billing at a New York immigration law firm.",
+      "challenge": ["An immigration case can run for years. It brings together family members, employers, forms, deadlines, letters and staged payments.", "General case software rarely fits the way a specific practice works. Atash Law wanted one system designed around its own process."],
+      "built": [["One client and case record", "People, families, employers, documents, dates and invoices on one searchable timeline."], ["Agents behind the scenes", "A coordinating agent receives a request, passes it to specialist agents and returns one result to review."], ["Work stays in familiar tools", "The team can ask, clarify and approve from Microsoft Teams and Outlook."], ["Clear limits", "Legal decisions, client communication and money stay under human control. Every agent has defined permissions."], ["A careful move", "Active work moves across in stages, and is checked with the firm before the old system is retired."]],
+      "outcomeTitle": "Where it stands",
+      "outcome": ["The build is under way, in agreed milestones. We will add results here once the firm is working with the system."],
+      "fit": "Professional firms with long, detailed cases that have outgrown general-purpose software."
+    },
+    "he": {
+      "tag": "דיני הגירה, ניו יורק", "status": "בבנייה",
+      "title": "מערכת הפעלה אחת למשרד הגירה בניו יורק",
+      "card": "פניות, תיקים, מסמכים וחיוב במערכת אחת. הסוכנים מכינים, עורכי הדין מחליטים.",
+      "description": "איך אנחנו בונים את Atash OS: מערכת אחת מבוססת סוכנים לפניות, תיקים, מסמכים וחיוב במשרד עורכי דין להגירה בניו יורק.",
+      "challenge": ["תיק הגירה יכול להימשך שנים. הוא מחבר בני משפחה, מעסיקים, טפסים, מועדים, מכתבים ותשלומים בשלבים.", "תוכנה כללית לניהול תיקים כמעט אף פעם לא מתאימה בדיוק לדרך שבה משרד מסוים עובד. ב Atash Law רצו מערכת אחת שבנויה סביב התהליך שלהם."],
+      "built": [["רשומה אחת ללקוח ולתיק", "אנשים, משפחות, מעסיקים, מסמכים, תאריכים וחשבוניות על ציר זמן אחד שאפשר לחפש בו."], ["סוכנים מאחורי הקלעים", "סוכן מתאם מקבל בקשה, מעביר אותה לסוכנים מתמחים ומחזיר תוצאה אחת לבדיקה."], ["עובדים בכלים המוכרים", "הצוות מבקש, מבהיר ומאשר מתוך Microsoft Teams ו Outlook."], ["גבולות ברורים", "החלטות משפטיות, תקשורת עם לקוחות וכסף נשארים בשליטה אנושית. לכל סוכן יש הרשאות מוגדרות."], ["מעבר זהיר", "העבודה הפעילה עוברת בשלבים ונבדקת עם המשרד לפני שנפרדים מהמערכת הישנה."]],
+      "outcomeTitle": "איפה זה עומד",
+      "outcome": ["הבנייה בעיצומה, לפי אבני דרך מוסכמות. נוסיף כאן תוצאות אחרי שהמשרד יעבוד עם המערכת."],
+      "fit": "משרדים מקצועיים עם תיקים ארוכים ומפורטים, שתוכנה כללית כבר לא מספיקה להם."
+    }
+  },
+  {
+    "slug": "bar-amana-sales-specification-agent", "client": "Bar Amana", "clientHe": "בנייני בר אמנה", "logo": null, "live": false,
+    "en": {
+      "tag": "Residential construction", "status": "In progress",
+      "title": "From building plans to a sales specification",
+      "card": "An agent that checks the plans, prepares the sales drawings and drafts the specification, with a source for every clause.",
+      "description": "How FutureProof Agents is building a sales specification agent for residential builder Bar Amana: plan checks, sales plans and a sourced first draft.",
+      "challenge": ["In Israel, the sales specification is a legally binding part of selling a new home. It has to match the plans, the law and the relevant standards.", "Preparing one means comparing many documents, line by line. A mismatch found late can become a dispute with a buyer."],
+      "built": [["Plan checks", "The agent compares the consultants’ plans with each other and with the law and standards, and marks each gap with its source."], ["Sales plans", "It prepares the sales plans from the construction plans."], ["A full first draft", "It writes the specification in the company’s own format, with a source for each clause and tracked changes."], ["A knowledge base that stays current", "Laws, standards and wording policy are loaded once and updated, not rebuilt for each project."], ["The professionals decide", "The agent prepares. The company’s team and the architect review and approve."]],
+      "outcomeTitle": "Where it stands",
+      "outcome": ["The project is under way and includes a pilot on a live development. We will add results here once they have been measured."],
+      "fit": "Developers and builders whose teams check the same plans, standards and clauses again on every project."
+    },
+    "he": {
+      "tag": "בנייה למגורים", "status": "בבנייה",
+      "title": "מתוכניות עבודה למפרט מכר",
+      "card": "סוכן שבודק את התוכניות, מכין את תוכניות המכר וכותב טיוטה של המפרט, עם מקור לכל סעיף.",
+      "description": "איך אנחנו בונים סוכן מפרטי מכר לבנייני בר אמנה: בקרת תוכניות, הפקת תוכניות מכר וטיוטת מפרט עם מקור לכל סעיף.",
+      "challenge": ["מפרט המכר הוא מסמך משפטי מחייב. הוא צריך להתאים לתוכניות, לחוק ולתקנים.", "כדי להכין אותו משווים הרבה מסמכים, שורה אחרי שורה. פער שמתגלה מאוחר עלול להפוך למחלוקת עם רוכש."],
+      "built": [["בקרת תוכניות", "הסוכן משווה בין תוכניות היועצים, החוק והתקנים, ומסמן כל פער עם המקור שלו."], ["תוכניות מכר", "הוא מכין את תוכניות המכר מתוך תוכניות העבודה."], ["טיוטה מלאה", "הוא כותב את המפרט בפורמט של החברה, עם מקור לכל סעיף ומעקב אחר שינויים."], ["מאגר ידע מעודכן", "החוקים, התקנים ומדיניות הניסוח נטענים פעם אחת ומתעדכנים, ולא נבנים מחדש בכל פרויקט."], ["אנשי המקצוע מחליטים", "הסוכן מכין. הצוות של החברה והאדריכל בודקים ומאשרים."]],
+      "outcomeTitle": "איפה זה עומד",
+      "outcome": ["הפרויקט בעיצומו וכולל פיילוט על פרויקט חי. נוסיף כאן תוצאות אחרי שיימדדו."],
+      "fit": "יזמים וקבלנים שהצוות שלהם בודק את אותן תוכניות, תקנים וסעיפים מחדש בכל פרויקט."
+    }
+  }
+]

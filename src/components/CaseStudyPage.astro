@@ -1,0 +1,94 @@
+---
+import LocalFonts from './LocalFonts.astro';
+import PageHeader from './PageHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import { whatsapp } from '../lib/whatsapp';
+import studies from '../data/case-studies.json';
+interface Props { lang: 'he' | 'en'; study: (typeof studies)[number] }
+const { lang, study } = Astro.props;
+const he = lang === 'he';
+const c = study[lang];
+const client = (he && study.clientHe) || study.client;
+const site = Astro.site!.href.replace(/\/$/, '');
+const path = (l: string) => `${l === 'he' ? '/he' : ''}/case-studies/${study.slug}/`;
+const url = site + path(lang);
+const waLink = whatsapp(he ? `היי יובל, קראתי על הפרויקט של ${client} ואשמח לדבר על משהו דומה לעסק שלי` : `Hi Yuval, I read the ${client} case study and I would like to talk about something similar for my business`);
+const others = studies.filter((s) => s.slug !== study.slug);
+const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: c.title, description: c.description, inLanguage: lang, url, mainEntityOfPage: url, about: client, author: { '@type': 'Person', name: 'Yuval Keshtcher', url: `${site}/` }, publisher: { '@type': 'Organization', name: 'FutureProof Agents', url: `${site}/` } };
+---
+<!DOCTYPE html>
+<html lang={lang} dir={he ? 'rtl' : 'ltr'}>
+<head>
+  <script is:inline defer src="/scripts/analytics.js"></script>
+  <meta charset="UTF-8" />
+  <script is:inline>(function(){var h=location.hostname;if(h==='futureproofagents.com'||h==='localhost'||h==='127.0.0.1')return;location.replace('https://futureproofagents.com'+location.pathname+location.search+location.hash);})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{`${client}: ${c.title} | FutureProof Agents`}</title>
+  <meta name="description" content={c.description} />
+  <link rel="canonical" href={url} />
+  <link rel="alternate" hreflang="en" href={site + path('en')} />
+  <link rel="alternate" hreflang="he" href={site + path('he')} />
+  <link rel="alternate" hreflang="x-default" href={site + path('en')} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta property="og:title" content={`${client}: ${c.title}`} />
+  <meta property="og:description" content={c.description} />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={`${site}/avatar.jpg`} />
+  <meta name="theme-color" content="#000000" />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <LocalFonts hebrew={he} primary={he ? 'heebo' : 'inter'} />
+  <style is:inline>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Heebo,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#000;color:#e7e9ea}html[lang=en] body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}</style>
+</head>
+<body class="fp-site-page">
+  <PageHeader lang={lang} alternatePath={path(he ? 'en' : 'he')} />
+  <main class="study">
+    <header>
+      <div class="who">{study.logo ? <img src={study.logo} alt={client} /> : <span class="wordmark">{client}</span>}</div>
+      <h1>{c.title}</h1>
+      <p class="lead">{c.card}</p>
+      <p class="meta"><span>{c.tag}</span><span class:list={['status', { live: study.live }]}>{c.status}</span></p>
+    </header>
+    <section><h2>{he ? 'האתגר' : 'The challenge'}</h2>{c.challenge.map((p) => <p>{p}</p>)}</section>
+    <section>
+      <h2>{study.live ? (he ? 'מה בנינו' : 'What we built') : (he ? 'מה אנחנו בונים' : 'What we are building')}</h2>
+      <dl>{c.built.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+    <section><h2>{c.outcomeTitle}</h2>{c.outcome.map((p) => <p>{p}</p>)}</section>
+    <section><h2>{he ? 'למי זה מתאים' : 'Who this is for'}</h2><p>{c.fit}</p></section>
+    <a class="cta" href={waLink} target="_blank" rel="noopener noreferrer">{he ? 'דברו איתנו בוואטסאפ' : 'Message us on WhatsApp'}</a>
+    <nav class="more" aria-label={he ? 'סיפורי לקוח נוספים' : 'More case studies'}>
+      <h2>{he ? 'סיפורי לקוח נוספים' : 'More case studies'}</h2>
+      {others.map((s) => <a href={`${he ? '/he' : ''}/case-studies/${s.slug}/`}><b>{(he && s.clientHe) || s.client}</b><span>{s[lang].title}</span></a>)}
+    </nav>
+  </main>
+  <SiteFooter lang={lang} />
+</body>
+</html>
+<style>
+  .study { width:100%; max-width:720px; }
+  .who { height:52px; display:flex; align-items:center; margin-bottom:28px; }
+  .who img { height:48px; width:auto; max-width:230px; object-fit:contain; filter:grayscale(1) brightness(0) invert(1) opacity(.85); }
+  .wordmark { font-size:24px; font-weight:800; color:#cfd2d4; }
+  h1 { font-size:clamp(32px,6vw,48px); font-weight:900; line-height:1.12; color:#fff; text-wrap:balance; }
+  .lead { font-size:20px; line-height:1.6; color:#cfd2d4; margin-top:18px; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin-top:20px; font-size:15px; color:#a4aeb8; }
+  .status { padding:3px 12px; border-radius:999px; background:#2b2413; color:#ffd166; font-weight:700; }
+  .status.live { background:#10251a; color:#9aefb7; }
+  section { margin-top:48px; }
+  h2 { font-size:24px; font-weight:800; color:#fff; margin-bottom:14px; line-height:1.3; }
+  section p { font-size:17px; line-height:1.75; color:#d6d9db; }
+  section p + p { margin-top:14px; }
+  dl > div { padding:18px 0; border-top:1px solid #292e34; }
+  dl > div:last-child { border-bottom:1px solid #292e34; }
+  dt { font-size:17px; font-weight:700; color:#fff; }
+  dd { font-size:16px; line-height:1.65; color:#b4bac0; margin-top:4px; }
+  .cta { display:inline-flex; align-items:center; min-height:52px; margin-top:48px; padding:12px 28px; border-radius:999px; background:#25d366; color:#04210f; font-size:17px; font-weight:800; text-decoration:none; }
+  .cta:hover { background:#3be07a; }
+  .more { margin-top:64px; }
+  .more a { display:flex; flex-direction:column; gap:3px; padding:16px 0; border-top:1px solid #292e34; text-decoration:none; }
+  .more b { color:#fff; font-size:17px; } .more span { color:#a4aeb8; font-size:15px; }
+  .more a:hover span { color:#61baff; }
+</style>
